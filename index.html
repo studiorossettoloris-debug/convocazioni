@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Real Terme Blu Convocazioni</title>
+<meta name="theme-color" content="#1a4095">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Convocazioni">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* VOICE everyday tool for a youth football coach, used on the phone at the pitch
+   IDEA the club's printed convocation sheet pinned in the changing room
+   PICTURE the generated sheet itself, shown large in Prospetto and sent on WhatsApp
+   COLOUR white ground, club royal blue #1a4095, sky #2d63bb, send green #188043
+   TYPE Anton (club lettering) + system sans for text
+   LAYOUT one phone column: club band, tabs, the working screen; centred 560px on wider screens */
+@font-face{font-family:Anton;src:url(anton.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Kaushan;src:url(kaushan.woff2) format('woff2');font-display:swap}
+:root{--bg:#fff;--ink:#10203f;--mut:#55647c;--line:#d3dcea;--card:#fff;--pale:#eaf0fb;--blue:#1a4095;--sky:#2d63bb;--on:#fff;--band:#1a4095;--wa:#188043;--wabg:#e3f4ea;--red:#b3261e;--redbg:#fdeceb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1324;--ink:#e8eef8;--mut:#a1b1c9;--line:#28395a;--card:#121f39;--pale:#16284a;--blue:#93b6ff;--sky:#6f9cf0;--on:#0b1324;--band:#16336f;--wa:#1d8a4a;--wabg:#10301d;--red:#ff8a80;--redbg:#3a1c1f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1324;--ink:#e8eef8;--mut:#a1b1c9;--line:#28395a;--card:#121f39;--pale:#16284a;--blue:#93b6ff;--sky:#6f9cf0;--on:#0b1324;--band:#16336f;--wa:#1d8a4a;--wabg:#10301d;--red:#ff8a80;--redbg:#3a1c1f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#splash{position:fixed;inset:0;z-index:99;background:linear-gradient(#fff 0 50%,#2d63bb 50% 100%);display:flex;align-items:center;justify-content:center;transition:opacity .6s}
+#splash img{width:100%;height:100%;object-fit:contain}
+#splash.out{opacity:0;pointer-events:none}
+.top{background:var(--band);color:#fff;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top .lg{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;object-fit:cover}
+.tt{flex:1;display:flex;flex-direction:column;line-height:1.1;overflow:hidden}
+.tt b{font:clamp(19px,5.6vw,26px)/1.05 Anton,Impact,'Arial Narrow',sans-serif;letter-spacing:.01em;white-space:nowrap}
+.tt span{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbs{display:flex;gap:6px;flex:none}
+.hb{height:40px;padding:0 9px;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.hb.act{background:#fff;color:#1a4095;border-color:#fff}
+@media (max-width:374px){.top .lg{display:none}}
+.sim{background:#fff4c2;color:#4a3b00;font-size:13px;padding:7px 16px;text-align:center}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px max(12px,env(safe-area-inset-left,0px)) 0;max-width:560px;margin:0 auto}
+.tabs button{height:44px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.tabs button.act{color:var(--blue);border-bottom-color:var(--blue)}
+.tabs small{display:inline-block;min-width:20px;padding:1px 5px;margin-left:3px;border-radius:9px;background:var(--pale);color:var(--blue);font-size:12px}
+.strip{background:var(--pale);color:var(--ink);font-size:14px;padding:8px 16px;text-align:center;border-top:1px solid var(--line)}
+.strip b{color:var(--blue)}
+main{max-width:560px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h2{font:28px/1.05 Anton,Impact,'Arial Narrow',sans-serif;color:var(--blue);margin:0;letter-spacing:.01em;font-weight:400}
+h2 span{font:600 15px system-ui,-apple-system,sans-serif;color:var(--mut);margin-left:4px}
+h3{font:21px/1.1 Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;color:var(--blue);margin:0 0 8px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.lead{color:var(--mut);font-size:14px;margin:0 0 10px}
+button,.btn{font-family:inherit}
+.btn,.pri,.wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;text-align:center;line-height:1.2}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px}
+.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.wa{background:var(--wa);border-color:var(--wa);color:#fff;--dot:var(--wa)}
+.wa svg{width:22px;height:22px;flex:none}
+.wa.alt{background:var(--wabg);color:var(--ink);border-color:var(--wa);--dot:var(--wabg)}
+.wa.alt svg{color:var(--wa)}
+.warn{color:var(--red);border-color:var(--red)}
+.full{width:100%}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+label.f{display:block;font-size:14px;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;font-size:16px;line-height:1.3;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:46px}
+textarea{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
+input.bad{border-color:var(--red);background:var(--redbg)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.row3 .btn{font-size:13px;padding:0 6px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;padding:0 6px}
+.seg button.act{background:var(--pale);border-color:var(--blue);color:var(--blue)}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;background:var(--card)}
+details.box>summary{cursor:pointer;font-weight:600;color:var(--blue);list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+details.box>summary::after{content:'+';font-size:22px}
+details.box[open]>summary::after{content:'–'}
+details.box[open]>summary{margin-bottom:8px}
+.hint{min-height:20px;font-size:14px;color:var(--blue);margin-top:8px}
+.err{color:var(--red)}
+.note{font-size:14px;border-radius:10px;padding:10px 12px;margin:8px 0}
+.warnn{background:var(--redbg);color:var(--red);border:1px solid var(--red)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:15px}
+.empty .pri{margin:12px auto 0;max-width:280px}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<div id="splash"><img src="splash.jpg" alt="Real Terme Pulcini, Convocazioni"></div>
+<header class="top">
+  <img class="lg" src="logo-rt.jpg" alt="">
+  <div class="tt"><b>Convocazioni</b><span id="hdSub">Real Terme Blu · Pulcini</span></div>
+  <div class="hbs"><button class="hb" id="bSt">Storico</button><button class="hb" id="bSet">Impostazioni</button></div>
+</header>
+<div class="sim" id="simBar" hidden>Dati di esempio: i messaggi non partono davvero. <button id="bDemoOff" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px">Togli l'esempio</button></div>
+<nav class="tabs" aria-label="Sezioni">
+  <button id="tRosa">Rosa</button><button id="tPart">Partita</button><button id="tConv">Convocati</button><button id="tPros">Prospetto</button>
+</nav>
+<div class="strip" id="strip"></div>
+<main>
+
+<style>
+.roster{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;margin-bottom:12px}
+.pl{display:flex;align-items:center;gap:8px;min-height:58px;padding:4px 10px 4px 4px;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.pb{flex:1;display:flex;align-items:center;gap:10px;min-height:50px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;font-size:16px;cursor:pointer}
+.pn{width:28px;flex:none;color:var(--mut);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.pm{flex:1}
+.pm small{display:block;font-size:13px;color:var(--red)}
+.wab{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--wa);color:#fff;display:grid;place-items:center;cursor:pointer;--dot:var(--wa)}
+.wab svg{width:22px;height:22px}
+.wab.off{background:#c9302c;color:#fff;--dot:#c9302c}
+.staff{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--pale);padding:10px 12px;margin:0 0 12px}
+.staff div{flex:1;font-size:15px;line-height:1.45}
+.staff small{color:var(--mut);font-size:13px}
+.staff .no{color:var(--red)}
+</style>
+<section id="vRosa">
+  <div class="hrow"><h2>Rosa <span id="rosaN"></span></h2><button class="btn sm" id="bAdd">+ Giocatore</button></div>
+  <div class="staff" id="staff"></div>
+  <p class="lead" id="rosaLead">Tocca il nome per modificarlo. Tasto verde: numeri WhatsApp dei genitori; rosso: numero da aggiungere.</p>
+  <div id="rosaList"></div>
+  <details class="box" id="impBox"><summary>Importa o incolla l'elenco</summary>
+    <p class="small" style="margin-top:0">Dall'app Gestione incontri: in Storico tocca «Esporta storico», poi qui scegli quel file. Va bene anche il file dati mandato da un altro telefono con questa app.</p>
+    <button class="btn full" id="bImpF">Scegli il file (.json)</button>
+    <input type="file" id="impF" hidden>
+    <label class="f" for="pasteT">Oppure incolla un giocatore per riga: Cognome Nome, numero mamma, numero papà</label>
+    <textarea id="pasteT" rows="5" placeholder="Rossi Leonardo, 333 1234567, 347 7654321"></textarea>
+    <button class="btn full" id="bPaste" style="margin-top:8px">Aggiungi dall'elenco</button>
+    <div class="hint" id="impHint"></div>
+  </details>
+</section>
+
+<style>
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mapu{font-size:13px;color:var(--mut);overflow-wrap:anywhere;margin-top:6px}
+.saved{font-size:13px;color:var(--wa);min-height:18px;text-align:right;margin-top:10px}
+</style>
+<section id="vPart" hidden>
+  <div class="hrow"><h2>Partita</h2><button class="btn sm" id="bNew">Nuova convocazione</button></div>
+  <button class="btn full" id="bRg" type="button">Importa dal Rapporto gara (.docx)</button>
+  <input type="file" id="rgF" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <div class="hint" id="rgHint" style="margin-top:4px"></div>
+  <div class="note warnn" id="pSent" hidden>Il prospetto di questa partita è già stato inviato: se cambi i dati, invialo di nuovo.</div>
+  <label class="f" for="pData" style="margin-top:4px">Data</label><input id="pData" type="date">
+  <div class="row2"><div><label class="f" for="pRit">Ritrovo al campo</label><input id="pRit" type="time"></div><div><label class="f" for="pOra">Inizio partita</label><input id="pOra" type="time"></div></div>
+  <label class="f" for="pAvv">Avversario</label><input id="pAvv" placeholder="Nome squadra avversaria" autocomplete="off">
+  <label class="f">Il Real Terme Blu gioca</label>
+  <div class="seg"><button type="button" id="pCasa">In casa</button><button type="button" id="pFuori">Fuori casa</button></div>
+  <div class="row2"><div><label class="f" for="pGir">Girone</label><input id="pGir" autocomplete="off"></div><div><label class="f" for="pGio">Partita n° / giornata</label><input id="pGio" autocomplete="off"></div></div>
+  <h3 style="margin-top:20px">Campo di gioco</h3>
+  <select id="pCampi" aria-label="Campi già usati"></select>
+  <label class="f" for="pCn">Nome del campo</label><input id="pCn" placeholder="es. Campo sportivo comunale" autocomplete="off">
+  <label class="f" for="pCi">Indirizzo</label><input id="pCi" placeholder="Via e numero civico" autocomplete="off">
+  <label class="f" for="pCl">Comune / località</label><input id="pCl" autocomplete="off">
+  <label class="f" for="pCm">Link Google Maps (facoltativo, se l'indirizzo non basta)</label><input id="pCm" inputmode="url" placeholder="Incolla il link condiviso da Google Maps" autocomplete="off">
+  <div class="maps"><button class="btn" id="bGeo" type="button">Usa la mia posizione</button><a class="btn" id="aMap" target="_blank" rel="noopener">Prova su Google Maps</a></div>
+  <div class="mapu" id="mapU"></div>
+  <label class="f" for="pNote">Note per i genitori</label><textarea id="pNote" rows="3"></textarea>
+  <div class="saved" id="pSaved"></div>
+  <button class="pri full" id="bGoConv2" style="margin-top:6px">Avanti: scegli i convocati</button>
+</section>
+
+<style>
+.cv{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.cv input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--blue)}
+.cv span{flex:1}
+.cv small{display:block;font-size:13px;color:var(--mut)}
+.cv.on{background:var(--pale)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dock>div{max-width:528px;margin:0 auto}
+.dock .hint{margin:0 0 6px;min-height:0}
+</style>
+<section id="vConv" hidden>
+  <div class="hrow"><h2>Convocati <span id="cvN"></span></h2></div>
+  <p class="lead" id="cvLead"></p>
+  <div class="row2"><button class="btn" id="bAll">Spunta tutti</button><button class="btn" id="bNone">Togli tutti</button></div>
+  <div id="cvList" style="margin-top:8px"></div>
+  <div class="dock" id="cvDock"><div><div class="hint" id="cvMsg"></div><button class="pri full" id="bCvOk">Conferma convocati</button></div></div>
+</section>
+
+<style>
+.sheet{margin:6px 0 0;border-radius:6px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(16,32,63,.14);background:#fff;min-height:200px}
+.sheet img{display:block;width:100%;height:auto}
+.cap{font-size:13px;color:var(--mut);text-align:center;margin:8px 0 0}
+.flow{display:flex;flex-direction:column}
+.dest{display:grid;gap:8px;margin-bottom:8px}
+.wa span{text-align:left}
+.wa small{display:block;font-size:12px;font-weight:500;opacity:.9}
+pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--pale);border-radius:10px;padding:10px;margin:0;overflow-wrap:anywhere}
+.pr{padding:10px 0;border-bottom:1px solid var(--line)}
+.pr .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pr .nm small{display:block;font-size:13px;color:var(--mut)}
+.pr .nm small.ok{color:var(--wa)}
+.cf{min-height:40px;padding:0 10px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;font-weight:600;cursor:pointer;flex:none;white-space:nowrap}
+.cf.on{background:var(--red);border-color:var(--red);color:#fff}
+.pr.ab .nm>span>b,.pr.ab .nm>span{color:var(--mut)}
+.pr .nm small.no{color:var(--red);font-weight:600}
+.pc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pc .wa{min-height:40px;font-size:14px;padding:0 12px;border-radius:20px}
+.pc .wa svg{width:18px;height:18px}
+.pc .miss{font-size:13px;color:var(--red);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-family:inherit}
+.tally{display:flex;gap:14px;font-size:14px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}
+.tally b{color:var(--ink);font-size:18px}
+.log div{display:flex;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log span{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<section id="vPros" hidden>
+  <div class="empty" id="prNone"><p id="prNoneT"></p><button class="pri" id="bGoConv">Vai ai Convocati</button></div>
+  <div id="prBox">
+    <div class="note warnn" id="prMiss" hidden></div>
+    <figure class="sheet" style="margin:0"><img id="prImg" alt="Prospetto della convocazione"></figure>
+    <p class="cap">Anteprima del PDF da mandare ai genitori: i due pulsanti dentro il PDF si possono toccare.</p>
+    <div class="flow">
+      <div class="box" id="secA">
+        <h3>Invia il prospetto</h3>
+        <button class="pri full" id="bPdf">Invia o salva il PDF del prospetto</button>
+        <p class="small" style="margin:6px 0 12px">Il telefono ti chiede dove mandarlo o di salvarlo. Se lo salvi, in WhatsApp tocca la graffetta → Documento e scegli il file. Chi lo riceve può conservarlo.</p>
+        <div class="small" style="font-weight:600;color:var(--ink);margin:0 0 6px">Oppure il messaggio di testo, con gli stessi link</div>
+        <div class="dest" id="destL"></div>
+        <a class="wa alt full" id="aGroup" target="_blank" rel="noopener" data-wa="g"></a>
+        <div class="row2" style="margin-top:8px"><button class="btn" id="bShare">Invia o salva immagine</button><button class="btn" id="bCopy">Copia testo</button></div>
+        <div class="hint" id="prHint"></div>
+        <details style="margin-top:6px"><summary class="small" style="cursor:pointer;padding:6px 0">Vedi il testo del messaggio</summary><pre class="txt" id="prTxt"></pre></details>
+      </div>
+      <div class="box" id="secB">
+        <h3 id="secBt"></h3>
+        <div class="tally" id="tally"></div>
+        <div id="prList"></div>
+      </div>
+    </div>
+    <details class="box"><summary>Registro invii</summary><div class="log" id="prLog"></div></details>
+  </div>
+</section>
+
+<style>
+.it{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
+.it>button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:12px;cursor:pointer}
+.it b{display:block}
+.it small{color:var(--mut);font-size:13px}
+.it .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--blue);background:var(--pale);border-radius:8px;padding:1px 7px;margin-left:6px}
+.it.cur{border-color:var(--blue)}
+.it .act2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 12px 12px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--sky);margin-top:3px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="vSt" hidden>
+  <div class="hrow"><h2>Storico</h2><button class="btn sm" id="bNew2">Nuova convocazione</button></div>
+  <div id="stList"></div>
+  <details class="box" id="stStat"><summary>Presenze per giocatore</summary><p class="small" id="stStatL" style="margin-top:0"></p><div id="stBars"></div></details>
+</section>
+
+<style>
+.dr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px;gap:6px;margin-bottom:6px}
+.dr button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--red);font-size:20px;cursor:pointer}
+.ver{font-size:13px;color:var(--mut);text-align:center;margin-top:18px}
+.lkn{font-size:13px;font-weight:600;color:var(--mut);background:var(--pale);border-radius:8px;padding:6px 10px;margin:0 0 8px}
+.locked input,.locked textarea,.locked button,.locked select{opacity:.55}
+</style>
+<section id="vSet" hidden>
+  <h2>Impostazioni</h2>
+  <div class="box" id="boxRole">
+    <h3>Ruolo di questo telefono</h3>
+    <p class="small" id="roleTxt" style="margin-top:0"></p>
+    <div id="roleAdm"><label class="f" for="pinNew" id="pinNewL" style="margin-top:0">PIN amministratore (da 4 a 8 cifre)</label>
+      <div class="row2"><input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"><button class="btn" id="bPin" type="button">Salva PIN</button></div></div>
+    <div id="roleUsr"><label class="f" for="pinIn" style="margin-top:0">PIN dell'amministratore</label>
+      <div class="row2"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn" id="bUnlock" type="button">Sblocca modifiche</button></div></div>
+    <button class="btn full" id="bRelock" type="button" style="margin-top:8px" hidden>Torna in modalità allenatore</button>
+    <div class="hint" id="roleHint"></div>
+  </div>
+  <div class="box lk" id="boxAll">
+    <h3>Allenatore e dirigente</h3>
+    <p class="small" style="margin-top:0">Compaiono in fondo al prospetto e nei messaggi. Al cellulare dell'allenatore arrivano su WhatsApp gli avvisi «non può venire» dei genitori.</p>
+    <label class="f" for="sAll" style="margin-top:0">Allenatore</label><input id="sAll" data-s="all" placeholder="Nome e cognome" autocomplete="name">
+    <label class="f" for="sAllC">Cellulare allenatore</label><input id="sAllC" data-s="allCell" type="tel" inputmode="tel" placeholder="333 1234567">
+    <label class="f" for="sDir">Dirigente accompagnatore (facoltativo)</label><input id="sDir" data-s="dir" placeholder="Nome e cognome">
+    <label class="f" for="sDirC">Cellulare dirigente</label><input id="sDirC" data-s="dirCell" type="tel" inputmode="tel" placeholder="347 7654321">
+  </div>
+  <div class="box lk">
+    <h3>Invio del prospetto su WhatsApp</h3>
+    <p class="small" style="margin-top:0">Ogni numero salvato qui diventa un tasto verde nel Prospetto: lo tocchi e si apre la chat con quel numero e il messaggio già scritto. Un gruppo WhatsApp non ha un numero: per il gruppo usa il tasto «Gruppo genitori» e scegli il gruppo.</p>
+    <div id="destEd"></div>
+    <button class="btn full" id="bDestAdd">+ Aggiungi numero</button>
+    <label class="f">Come invii di solito la convocazione</label>
+    <div class="seg s3" id="modoSeg"><button type="button" data-modo="unico">Prospetto unico</button><button type="button" data-modo="singoli">Ai singoli genitori</button><button type="button" data-modo="entrambi">Entrambi</button></div>
+    <label class="f" for="sClose">Chiusura del messaggio</label><textarea id="sClose" data-s="close" rows="2"></textarea>
+    <label class="f" for="sPref">Prefisso per i numeri senza prefisso</label><input id="sPref" data-s="pref" inputmode="numeric" style="max-width:120px">
+  </div>
+  <div class="box lk">
+    <h3>Intestazione del prospetto</h3>
+    <div class="row2"><div><label class="f" for="sSoc" style="margin-top:0">Società</label><input id="sSoc" data-s="soc"></div><div><label class="f" for="sCat" style="margin-top:0">Categoria</label><input id="sCat" data-s="cat"></div></div>
+    <label class="f" for="sSq">Nome della squadra nelle partite</label><input id="sSq" data-s="sq">
+  </div>
+  <div class="box lk">
+    <h3>Partite</h3>
+    <label class="f" for="sRit" style="margin-top:0">Ritrovo: minuti prima dell'inizio</label><input id="sRit" data-s="rit" inputmode="numeric" style="max-width:120px">
+    <label class="f" for="sNote">Note predefinite per i genitori</label><textarea id="sNote" data-s="note" rows="3"></textarea>
+    <div class="small" style="margin:14px 0 2px;font-weight:600;color:var(--ink)">Campo di casa (si compila da solo con «In casa»)</div>
+    <input id="sCn" data-s="casa.n" placeholder="Nome del campo" style="margin-top:6px">
+    <input id="sCi" data-s="casa.i" placeholder="Indirizzo" style="margin-top:6px">
+    <input id="sCl" data-s="casa.l" placeholder="Comune / località" style="margin-top:6px">
+    <input id="sCm" data-s="casa.m" placeholder="Link Google Maps (facoltativo)" style="margin-top:6px">
+  </div>
+  <div class="box">
+    <h3>Condividi i dati con un altro telefono</h3>
+    <p class="small" style="margin-top:0" id="shTxt">«Crea e invia file dati» prepara il file da mandare su WhatsApp all'allenatore (rosa con i numeri dei genitori, allenatore, dirigente e impostazioni) oppure una copia completa per te. Sull'altro telefono si salva il file e si tocca «Importa dati».</p>
+    <button class="pri full" id="bExp">Crea e invia file dati</button>
+    <button class="btn full" id="bImp2" style="margin-top:8px">Importa dati</button>
+    <input type="file" id="impF2" hidden>
+    <p class="small">Il file contiene i numeri dei genitori: mandalo solo a chi segue la squadra. «Importa dati» accetta solo i file creati da questa app e scarta quelli modificati.</p>
+    <textarea id="expTxt" rows="5" hidden readonly style="margin-top:8px"></textarea>
+    <h3 style="margin-top:18px">Installazione</h3>
+    <p class="small">Per installarla: iPhone, apri questo indirizzo in Safari e tocca Condividi → Aggiungi alla schermata Home. Android, aprilo in Chrome e tocca il menu ⋮ → Installa app. Dopo la prima apertura funziona anche senza internet. Per darla all'allenatore mandagli l'indirizzo della pagina e poi il «File per l'allenatore».</p>
+    <button class="btn full" id="bInstall" hidden>Installa l'app sul telefono</button>
+    <button class="btn warn full" id="bWipe" style="margin-top:8px">Cancella tutti i dati</button>
+    <div class="hint" id="setHint"></div>
+  </div>
+  <p class="ver">Real Terme Blu Convocazioni · versione 2.0 installabile<br>I dati, compresi i numeri dei genitori, restano salvati solo su questo telefono: per passarli a un altro usa «Crea e invia file dati».</p>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:rgba(8,16,34,.66);display:flex;align-items:flex-end;justify-content:center}
+.mc{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:92vh;overflow:auto}
+.mc .row2{margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:#10203f;color:#fff;font-size:14px;padding:10px 16px;border-radius:22px;max-width:90vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+</style>
+<div class="modal" id="pmM" hidden role="dialog" aria-modal="true" aria-labelledby="pmT"><div class="mc">
+  <h3 id="pmT">Giocatore</h3>
+  <label class="f" for="pmNome" style="margin-top:0">Cognome e nome</label><input id="pmNome" autocomplete="off" placeholder="Rossi Leonardo">
+  <div class="row2"><div><label class="f" for="pmL1">Contatto 1</label><input id="pmL1" placeholder="Mamma"></div><div><label class="f" for="pmP1">Numero WhatsApp</label><input id="pmP1" type="tel" inputmode="tel" placeholder="333 1234567"></div></div>
+  <div class="row2"><div><label class="f" for="pmL2">Contatto 2</label><input id="pmL2" placeholder="Papà"></div><div><label class="f" for="pmP2">Numero WhatsApp</label><input id="pmP2" type="tel" inputmode="tel" placeholder="347 7654321"></div></div>
+  <div class="hint err" id="pmErr"></div>
+  <div class="row2" style="margin-top:6px"><button class="pri" id="pmOk">Salva</button><button class="btn" id="pmNo">Annulla</button></div>
+  <button class="btn warn full" id="pmDel" style="margin-top:8px">Togli dalla rosa</button>
+</div></div>
+<div class="modal" id="expM" hidden role="dialog" aria-modal="true" aria-labelledby="expT"><div class="mc">
+  <h3 id="expT">Crea file dati</h3>
+  <button class="pri full" id="expU">File per l'allenatore</button>
+  <p class="small" style="margin:6px 0 0">Rosa con i numeri dei genitori, allenatore, dirigente e impostazioni. Sul suo telefono rosa e impostazioni restano bloccate: può preparare e inviare le convocazioni.</p>
+  <button class="btn full" id="expA" style="margin-top:14px">Copia completa per te</button>
+  <p class="small" style="margin:6px 0 0">Tutto, comprese le convocazioni e il ruolo di amministratore: per un altro telefono tuo o come copia di sicurezza. Non mandarla all'allenatore.</p>
+  <div class="hint err" id="expErr"></div>
+  <button class="btn full" id="expNo" style="margin-top:8px">Annulla</button>
+</div></div>
+<div class="modal" id="impM" hidden role="dialog" aria-modal="true" aria-labelledby="impT"><div class="mc">
+  <h3 id="impT">Dati da importare</h3>
+  <p class="small" id="impS" style="margin-top:0"></p>
+  <div id="impL" style="font-size:15px;line-height:1.6"></div>
+  <button class="pri full" id="impSq" style="margin-top:12px">Importa rosa, allenatore e dirigente</button>
+  <p class="small" style="margin:6px 0 0" id="impSqT">Prende la rosa, i numeri e le impostazioni del file. Le convocazioni di questo telefono restano.</p>
+  <button class="btn warn full" id="impAll" style="margin-top:12px">Sostituisci tutto, anche le convocazioni</button>
+  <button class="btn full" id="impNo" style="margin-top:8px">Annulla</button>
+</div></div>
+<div class="modal" id="telM" hidden role="dialog" aria-modal="true" aria-labelledby="telT"><div class="mc">
+  <h3 id="telT"></h3>
+  <div class="dest" id="telL"></div>
+  <button class="btn full" id="telEd">Modifica i numeri</button>
+  <button class="btn full" id="telNo" style="margin-top:8px">Chiudi</button>
+</div></div>
+<div class="modal" id="simM" hidden role="dialog" aria-modal="true" aria-labelledby="simT"><div class="mc">
+  <h3 id="simT">Simulazione</h3>
+  <p class="small" id="simS" style="margin-top:0"></p>
+  <pre class="txt" id="simTxt"></pre>
+  <button class="pri full" id="simNo" style="margin-top:10px">Chiudi</button>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const KEY='rtc-app-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const parseD=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const dLong=s=>{if(!okD(s))return '';const d=parseD(s);return GG[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()]+' '+d.getFullYear()};
+const dShort=s=>{if(!okD(s))return '';const d=parseD(s);return GG[d.getDay()].slice(0,3)+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dhm=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+hm(t)};
+const tm=s=>String(s||'').replace(/^0(\d)/,'$1');
+const season=s=>{const d=okD(s)?parseD(s):new Date(),y=d.getFullYear();return d.getMonth()>=6?y+'/'+(y+1):(y-1)+'/'+y};
+const minus=(t,k)=>{const a=String(t).split(':').map(Number);if(a.length<2||isNaN(a[0]))return '';let v=a[0]*60+a[1]-k;if(v<0)v+=1440;return pad(Math.floor(v/60))+':'+pad(v%60)};
+/* "Cognome Nome": il nome è dalla seconda parola in poi (cognomi con de, di, dal… restano uniti) */
+const SURP=['de','del','della','dei','di','da','dal','dalla','dalle','el','al','la','lo','le','van','von','mc','mac','dos','das','du'];
+const parts=s=>{const w=String(s||'').trim().split(/\s+/).filter(Boolean);if(w.length<2)return [w[0]||'',''];let k=1;while(k<w.length-1&&SURP.includes(w[k-1].toLowerCase().replace(/[’']$/,'')))k++;return [w.slice(0,k).join(' '),w.slice(k).join(' ')]};
+const first=s=>{const p=parts(s);return p[1]||p[0]};
+const normN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const titleC=s=>String(s||'').toLowerCase().replace(/(^|[\s'’-])(\S)/g,(a,b,c)=>b+c.toUpperCase());
+/* numero per WhatsApp: solo cifre con prefisso internazionale */
+const phone=(n,pref)=>{let s=String(n||'').replace(/[^\d+]/g,'');if(!s)return '';if(s[0]==='+')s=s.slice(1);else if(s.slice(0,2)==='00')s=s.slice(2);else if(s.length<=10&&/^[03]/.test(s))s=String(pref||'39').replace(/\D/g,'')+s;return /^\d{10,15}$/.test(s)?s:''};
+const NOTE_DEF='Portare: borsa con divisa completa, parastinchi, scarpe da calcio, borraccia e un cambio.';
+const OLD_CLOSE='Vi chiediamo di confermare la presenza rispondendo a questo messaggio. Grazie!',CLOSE_DEF='Grazie e forza Real Terme!';
+const CASA_DEF={n:'Campo comunale',i:'',l:'Pernumia (PD)',m:''};
+const setDef=()=>({soc:'Real Terme',cat:'Pulcini Blu',sq:'Real Terme Blu',all:'',allCell:'',pref:'39',dir:'',dirCell:'',dest:[],modo:'entrambi',close:CLOSE_DEF,note:NOTE_DEF,rit:'30',casa:Object.assign({},CASA_DEF)});
+const uid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function newConv(s){return {id:uid(),cr:Date.now(),data:'',ora:'',rit:'',avv:'',casa:true,gir:'',gio:'',cn:s.casa.n,ci:s.casa.i,cl:s.casa.l,cm:s.casa.m,geo:'',note:s.note,sel:[],auto:true,okAt:0,names:{},sent:{},ass:{},log:[]}}
+const DEMO=['Rossi Leonardo','Bianchi Francesco','Ferrari Tommaso','Russo Edoardo','Romano Alessandro','Gallo Lorenzo','Costa Mattia','Fontana Gabriele','Conti Riccardo','Ricci Andrea','Bruno Diego','Moretti Nicolò','Marino Pietro','Greco Giulio','Lombardi Samuele','Barbieri Filippo','Galli Davide','Rinaldi Marco'];
+function demo(){
+  const S=Object.assign(setDef(),{all:'Mario Esempio',allCell:'333 000 0000',dest:[{n:'Rappresentante genitori',p:'345 000 0000'}]});
+  const rosa=DEMO.map((n,i)=>({id:i+1,nome:n,tel:i%6===5?[]:[{l:'Mamma',p:'345 000 '+(1000+i*7)}].concat(i%3===0?[{l:'Papà',p:'347 000 '+(2000+i*7)}]:[])}));
+  const d=parseD('2026-12-13');
+  const past=k=>{const x=new Date(d);x.setDate(x.getDate()-7*k);return isoD(x)};
+  const mk=(o,sel,ok)=>{const c=Object.assign(newConv(S),o);c.sel=sel;c.okAt=ok;sel.forEach(id=>c.names[id]=DEMO[id-1]);return c};
+  const now=Date.now();
+  const c1=mk({data:past(2),ora:'10:00',rit:'09:30',avv:'U.S. Esempio',gir:'D',gio:'9'},[1,2,3,4,5,6,7,8,9,10,11,12],now-14*864e5);
+  const c2=mk({data:past(1),ora:'15:30',rit:'15:00',avv:'A.C. Modello',casa:false,cn:'Stadio comunale',ci:'Via Roma 10',cl:'Borgo di Esempio',gir:'D',gio:'10'},[1,2,3,5,7,8,10,13,14,15,16,17],now-7*864e5);
+  const c3=mk({data:isoD(d),ora:'09:30',rit:'09:00',avv:'A.S.D. Olympia Padova',gir:'D',gio:'11'},[1,2,4,6,8,9,11,12,13,14,16,18],now-36e5);
+  c3.sent={'1:0':now-30*6e4,'2:0':now-29*6e4,'4:0':now-28*6e4,'4:1':now-28*6e4,'8:0':now-27*6e4};c3.ass={6:1};
+  c3.log=[{t:now-36e5,x:'Lista convocati confermata (12)'},{t:now-31*6e4,x:'Prospetto inviato a Rappresentante genitori'},{t:now-12*6e4,x:'Gallo Lorenzo non può venire'}];
+  [c1,c2].forEach(c=>c.log=[{t:c.okAt,x:'Lista convocati confermata (12)'},{t:c.okAt+6e5,x:'Prospetto inviato al gruppo genitori'}]);
+  return {v:1,demo:true,set:S,rosa,conv:[c1,c2,c3],campi:[{n:'Stadio comunale',i:'Via Roma 10',l:'Borgo di Esempio',m:''}],cur:c3.id}}
+const fresh=()=>({v:3,set:setDef(),rosa:[],conv:[],campi:[],cur:null});
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.rosa)&&v.set)return v}catch(e){}return fresh()}
+let D=load();
+D.set=Object.assign(setDef(),D.set);D.set.casa=Object.assign({n:'',i:'',l:'',m:''},D.set.casa);D.campi=D.campi||[];D.conv=D.conv||[];
+/* versione 1.1: campo di casa predefinito (comunale di Pernumia) se non era ancora scritto */
+if(!(D.v>=2)){const c=D.set.casa;if(!c.n&&!c.i&&!c.l&&!c.m)D.set.casa=Object.assign({},CASA_DEF);D.v=2;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+/* versione 1.7: tutti convocati in partenza; i genitori segnalano solo le assenze */
+if(!(D.v>=3)){if(D.set.close===OLD_CLOSE)D.set.close=CLOSE_DEF;D.conv.forEach(c=>{c.ass=c.ass||{};if(c.id===D.cur&&!c.okAt&&!c.sel.length)c.auto=true});D.v=3;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+/* ruolo: amministratore (modifica tutto) o allenatore (rosa e impostazioni bloccate) */
+const locked=()=>D.ruolo==='utente';
+function lockMsg(){toast('Lo modifica l\'amministratore: chiedigli un nuovo file dati')}
+function M(){let c=D.conv.find(x=>x.id===D.cur);if(!c){c=newConv(D.set);D.conv.push(c);D.cur=c.id;save()}c.ass=c.ass||{};
+  if(c.auto&&!c.okAt){const ids=D.rosa.map(r=>r.id);if(ids.length!==c.sel.length||ids.some(i=>!c.sel.includes(i)))c.sel=ids}return c}
+const rById=id=>D.rosa.find(r=>r.id===id);
+const sortR=()=>D.rosa.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'it'));
+const nameOf=(m,id)=>{const r=rById(id);return r?r.nome:(m.names[id]||'')};
+const convIds=m=>m.sel.filter(id=>nameOf(m,id)).sort((a,b)=>nameOf(m,a).localeCompare(nameOf(m,b),'it'));
+const telsOf=id=>{const r=rById(id);return r?(r.tel||[]).map((t,i)=>({l:t.l||'Contatto '+(i+1),p:phone(t.p,D.set.pref),i})).filter(t=>t.p):[]};
+const newId=()=>D.rosa.reduce((a,r)=>Math.max(a,r.id),0)+1;
+let toastT=null;
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.92 2 11.75c0 2.58 1.28 4.9 3.3 6.5L4.6 21.6l3.8-1.86c1.12.38 2.33.6 3.6.6 5.52 0 10-3.92 10-8.6S17.52 3 12 3z"/><circle cx="8" cy="11.75" r="1.3" style="fill:var(--dot)"/><circle cx="12" cy="11.75" r="1.3" style="fill:var(--dot)"/><circle cx="16" cy="11.75" r="1.3" style="fill:var(--dot)"/></svg>';
+
+/* ---------- testi ---------- */
+const teamLine=m=>{const a=m.avv.trim()||'avversario da definire';return m.casa?D.set.sq+' – '+a:a+' – '+D.set.sq};
+const campoTxt=m=>[m.cn.trim(),[m.ci.trim(),m.cl.trim()].filter(Boolean).join(', ')].filter(Boolean).join(', ');
+function mapsUrl(m){const u=String(m.cm||'').trim();if(/^https?:\/\/\S+$/i.test(u))return u;
+  if(m.geo)return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(m.geo);
+  const q=[m.cn,m.ci,m.cl].map(s=>String(s||'').trim()).filter(Boolean).join(', ');
+  return q?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q):''}
+const orari=m=>[m.rit&&'Ritrovo ore '+tm(m.rit),m.ora&&'Inizio ore '+tm(m.ora)].filter(Boolean).join(' · ');
+const coach=()=>[D.set.all.trim(),D.set.allCell.trim()].filter(Boolean).join(' – ');
+/* le assenze arrivano su WhatsApp al cellulare dell'allenatore (o del dirigente se manca) */
+const replyTo=()=>{const s=D.set,a=phone(s.allCell,s.pref);if(a)return {p:a,n:String(s.all||'').trim().split(/\s+/)[0]};const d=phone(s.dirCell,s.pref);return d?{p:d,n:String(s.dir||'').trim().split(/\s+/)[0]}:null};
+const fullName=n=>{const p=parts(n);return p[1]?p[1]+' '+p[0]:p[0]};
+function absUrl(m,name){const r=replyTo();return r?'https://wa.me/'+r.p+'?text='+encodeURIComponent('Ciao'+(r.n?' '+r.n:'')+', purtroppo '+(name||'(scrivi il nome)')+' non può venire alla partita '+teamLine(m)+(m.data?' di '+dLong(m.data):'')+'.').replace(/[()'!*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()):''}
+const dirig=()=>[String(D.set.dir||'').trim(),String(D.set.dirCell||'').trim()].filter(Boolean).join(' – ');
+function msgAll(m){const s=D.set,L=['*'+(s.soc+' · '+s.cat).toUpperCase()+'*','*CONVOCAZIONE*','','⚽ *'+teamLine(m)+'*'];
+  const gg=[m.gir&&'Girone '+m.gir,m.gio&&'Giornata '+m.gio].filter(Boolean).join(' · ');if(gg)L.push(gg);
+  if(m.data)L.push('📅 '+cap(dLong(m.data)));if(orari(m))L.push('⏰ '+orari(m));
+  if(campoTxt(m))L.push('🏟️ '+campoTxt(m));const u=mapsUrl(m);if(u)L.push('📍 Come arrivare: '+u);
+  const ids=convIds(m);L.push('','*Convocati ('+ids.length+')*');ids.forEach((id,i)=>L.push((i+1)+'. '+nameOf(m,id)));
+  if(m.note.trim())L.push('','🎒 '+m.note.trim());
+  const ab=absUrl(m,'');L.push('','✅ Non serve confermare: vi aspettiamo tutti.',ab?'❌ Solo se non potete esserci, avvisate l\'allenatore toccando qui: '+ab:'❌ Solo se non potete esserci, avvisateci rispondendo a questo messaggio.');
+  if(s.close.trim())L.push('',s.close.trim());
+  if(coach()||dirig())L.push('');if(coach())L.push('Allenatore: '+coach());if(dirig())L.push('Dirigente accompagnatore: '+dirig());return L.join('\n')}
+function msgOne(m,id){const s=D.set,L=['Ciao! Convocazione per *'+first(nameOf(m,id))+'*:','⚽ *'+teamLine(m)+'*'+(m.data?' – '+dLong(m.data):'')];
+  if(orari(m))L.push('⏰ '+orari(m));if(campoTxt(m))L.push('🏟️ '+campoTxt(m));const u=mapsUrl(m);if(u)L.push('📍 Come arrivare: '+u);
+  if(m.note.trim())L.push('🎒 '+m.note.trim());
+  const fn=first(nameOf(m,id)),ab=absUrl(m,fullName(nameOf(m,id)));L.push('','✅ Non serve confermare: vi aspettiamo.',ab?'❌ Solo se '+fn+' non può venire, avvisate toccando qui: '+ab:'❌ Solo se '+fn+' non può venire, rispondete a questo messaggio.');
+  if(s.close.trim())L.push('',s.close.trim());
+  if(s.all.trim())L.push('',s.all.trim()+', allenatore '+s.cat+(s.allCell.trim()?' – '+s.allCell.trim():''));return L.join('\n')}
+const waTo=(p,t)=>'https://wa.me/'+p+'?text='+encodeURIComponent(t);
+const waAny=t=>'https://wa.me/?text='+encodeURIComponent(t);
+function missing(m){return [!okD(m.data)&&'data',!m.avv.trim()&&'avversario',!m.ora&&!m.rit&&'orario',!mapsUrl(m)&&'campo'].filter(Boolean)}
+
+/* ---------- navigazione ---------- */
+const VIEWS={rosa:'Rosa',part:'Part',conv:'Conv',pros:'Pros',st:'St',set:'Set'};
+let view='rosa';
+function show(v){view=v;Object.keys(VIEWS).forEach(k=>{$('v'+VIEWS[k]).hidden=k!==v});
+  ['Rosa','Part','Conv','Pros'].forEach(k=>$('t'+k).classList.toggle('act',VIEWS[v]===k));$('bSt').classList.toggle('act',v==='st');$('bSet').classList.toggle('act',v==='set');
+  $('cvDock').hidden=v!=='conv';render();window.scrollTo(0,0)}
+Object.keys(VIEWS).slice(0,4).forEach(k=>$('t'+VIEWS[k]).onclick=()=>show(k));
+$('bSt').onclick=()=>show(view==='st'?'rosa':'st');$('bSet').onclick=()=>show(view==='set'?'rosa':'set');
+function strip(){const m=M(),n=m.sel.length,c=Object.keys(m.ass).filter(id=>m.sel.includes(+id)).length;
+  $('strip').innerHTML=(m.data?'<b>'+esc(cap(dShort(m.data)))+'</b> · ':'')+esc(m.avv.trim()?teamLine(m):'Partita da impostare')+' · '+n+' convocat'+(n===1?'o':'i')+(n&&!m.okAt?' (da confermare)':'')+(m.okAt&&c?' · '+c+' assent'+(c===1?'e':'i'):'');
+  $('tConv').innerHTML='Convocati'+(n?'<small>'+n+'</small>':'');$('hdSub').textContent=D.set.sq+' · '+D.set.cat+(locked()?' · allenatore':'')}
+function render(){strip();({rosa:renderRosa,part:renderPart,conv:renderConv,pros:renderPros,st:renderSt,set:renderSet})[view]()}
+
+/* ---------- rosa ---------- */
+function renderStaff(){const s=D.set,L=locked(),c=coach(),d=dirig();
+  $('staff').innerHTML='<div><small>Allenatore</small> '+(c?'<b>'+esc(c)+'</b>':'<span class="no">non indicato</span>')+'<br><small>Dirigente</small> '+(d?'<b>'+esc(d)+'</b>':'<span class="small">non indicato</span>')+'</div>'+(L?'':'<button class="btn sm" id="bStaff">'+(c?'Modifica':'Aggiungi')+'</button>');
+  if($('bStaff'))$('bStaff').onclick=()=>{show('set');setTimeout(()=>{$('boxAll').scrollIntoView({block:'start'});$('sAll').focus()},80)}}
+function renderRosa(){renderStaff();const r=sortR(),L=locked();$('rosaN').textContent=r.length?r.length+' giocatori':'';$('bAdd').hidden=L;$('impBox').hidden=L;
+  $('rosaLead').textContent=L?'La rosa e i numeri li gestisce l\'amministratore. Tasto verde: numeri WhatsApp dei genitori; rosso: nessun numero.':'Tocca il nome per modificarlo. Tasto verde: numeri WhatsApp dei genitori; rosso: numero da aggiungere.';
+  $('rosaList').classList.toggle('roster',r.length>0);
+  $('rosaList').innerHTML=r.length?r.map((p,i)=>{const pp=parts(p.nome),n=telsOf(p.id).length;return `<div class="pl"><button class="pb" data-pid="${p.id}"><span class="pn">${i+1}</span><span class="pm"><b>${esc(pp[0])}</b> ${esc(pp[1])}${n?'':'<small>nessun numero</small>'}</span></button><button class="wab${n?'':' off'}" data-tel="${p.id}" aria-label="${n?'Numeri WhatsApp di ':'Nessun numero WhatsApp per '}${esc(p.nome)}">${ICON}</button></div>`}).join('')
+    :L?'<div class="empty">La rosa è vuota.<br>Importa il file dati che ti ha mandato l\'amministratore.<button class="pri" id="bRosaImp">Importa dati</button></div>':'<div class="empty">La rosa è vuota.<br>Importa i giocatori dall\'app Gestione incontri, incolla l\'elenco qui sotto oppure importa il file dati ricevuto.<button class="btn" id="bDemo" style="margin:12px auto 0">Prova prima con dati di esempio</button></div>';
+  if($('bDemo'))$('bDemo').onclick=()=>{D=demo();D=Object.assign(D,{v:3});save();$('simBar').hidden=false;show('rosa')};
+  if($('bRosaImp'))$('bRosaImp').onclick=()=>$('impF2').click();
+  if(!r.length)$('impBox').open=true}
+let pmId=null,pmDelArm=false;
+function openPm(id){pmId=id;pmDelArm=false;const r=id?rById(id):{nome:'',tel:[]};const t=r.tel||[];
+  $('pmT').textContent=id?r.nome:'Nuovo giocatore';$('pmNome').value=r.nome||'';
+  [0,1].forEach(i=>{$('pmL'+(i+1)).value=t[i]?t[i].l:(i?'Papà':'Mamma');$('pmP'+(i+1)).value=t[i]?t[i].p:'';$('pmP'+(i+1)).classList.remove('bad')});
+  $('pmErr').textContent='';$('pmDel').hidden=!id;$('pmDel').textContent='Togli dalla rosa';$('pmM').hidden=false;if(!id)setTimeout(()=>$('pmNome').focus(),60)}
+$('rosaList').onclick=e=>{const w=e.target.closest('[data-tel]');if(w){openTel(+w.dataset.tel);return}
+  const b=e.target.closest('[data-pid]');if(!b)return;if(locked()){lockMsg();return}openPm(+b.dataset.pid)};
+/* tasto WhatsApp della Rosa: mostra i numeri (senza etichette) e apre la chat */
+const prettyTel=p=>p.length===12&&p.slice(0,2)==='39'?'+39 '+p.slice(2,5)+' '+p.slice(5,8)+' '+p.slice(8):'+'+p;
+function openTel(id){const r=rById(id);if(!r)return;const t=telsOf(id);
+  if(!t.length){if(locked())toast('Nessun numero WhatsApp per '+r.nome);else openPm(id);return}
+  $('telT').textContent=r.nome;
+  $('telL').innerHTML=t.map(x=>`<a class="wa full" target="_blank" rel="noopener" href="https://wa.me/${x.p}" data-chat="${x.p}">${ICON}<span>Apri la chat WhatsApp<small>${prettyTel(x.p)}</small></span></a>`).join('');
+  $('telEd').hidden=locked();$('telEd').onclick=()=>{$('telM').hidden=true;openPm(id)};$('telM').hidden=false}
+$('telNo').onclick=()=>{$('telM').hidden=true};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-chat]');if(!a)return;if(D.demo){e.preventDefault();toast('Dati di esempio: con i dati veri qui si apre la chat WhatsApp con '+prettyTel(a.dataset.chat))}else setTimeout(()=>{$('telM').hidden=true},400)});
+$('bAdd').onclick=()=>openPm(null);
+$('pmNo').onclick=()=>{$('pmM').hidden=true};
+$('pmOk').onclick=()=>{const nome=titleC($('pmNome').value.trim().replace(/\s+/g,' '));if(!nome){$('pmErr').textContent='Scrivi cognome e nome';return}
+  const tel=[];let bad=false;[1,2].forEach(i=>{const p=$('pmP'+i).value.trim();const ok=!p||!!phone(p,D.set.pref);$('pmP'+i).classList.toggle('bad',!ok);if(!ok)bad=true;if(p)tel.push({l:$('pmL'+i).value.trim()||'Contatto '+i,p})});
+  if(bad){$('pmErr').textContent='Numero non valido: scrivilo come 333 1234567 o con il prefisso +39';return}
+  const dup=D.rosa.find(r=>r.id!==pmId&&normN(r.nome)===normN(nome));if(dup){$('pmErr').textContent='In rosa c\'è già '+dup.nome;return}
+  if(pmId){const r=rById(pmId);r.nome=nome;r.tel=tel}else D.rosa.push({id:newId(),nome,tel});
+  save();$('pmM').hidden=true;render();toast('Giocatore salvato')};
+$('pmDel').onclick=()=>{const r=rById(pmId);if(!r)return;const m=M(),inC=m.sel.includes(r.id);
+  if(!pmDelArm){pmDelArm=true;$('pmDel').textContent=inC?'Tocca ancora: è tra i convocati, verrà tolto anche da lì':'Tocca ancora per togliere '+r.nome;return}
+  D.conv.forEach(c=>{if(c.sel.includes(r.id))c.names[r.id]=c.names[r.id]||r.nome});
+  if(inC){m.sel=m.sel.filter(x=>x!==r.id);if(m.okAt){m.okAt=0}}
+  D.rosa=D.rosa.filter(x=>x!==r);save();$('pmM').hidden=true;render();toast(r.nome+' tolto dalla rosa')};
+function mergeRosa(list){if(D.demo){D=fresh();$('simBar').hidden=true}let add=0,upd=0;list.forEach(g=>{const nome=titleC(String(g.nome||'').trim().replace(/\s+/g,' '));if(!nome)return;
+    const tel=(g.tel||[]).filter(t=>t&&t.p);let r=D.rosa.find(x=>normN(x.nome)===normN(nome));
+    if(!r){D.rosa.push({id:newId(),nome,tel});add++}else if(tel.length){const have=(r.tel||[]).map(t=>phone(t.p,D.set.pref));r.tel=(r.tel||[]).concat(tel.filter(t=>!have.includes(phone(t.p,D.set.pref)))).slice(0,2);upd++}});
+  save();render();return {add,upd}}
+$('bPaste').onclick=()=>{const lines=$('pasteT').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const list=lines.map(l=>{const ps=l.split(/[,;\t]/).map(s=>s.trim());let nome=ps.shift()||'';const nums=[];
+      ps.forEach(x=>{if(/\d{6,}/.test(x.replace(/\s/g,'')))nums.push(x)});const inl=nome.match(/(\+?[\d\s]{9,})$/);if(inl&&!nums.length){nums.push(inl[1]);nome=nome.slice(0,inl.index)}
+      return {nome:nome.trim(),tel:nums.slice(0,2).map((p,i)=>({l:i?'Papà':'Mamma',p:p.trim()}))}});
+  if(!list.length){$('impHint').textContent='Incolla almeno un nome';return}
+  const r=mergeRosa(list);$('pasteT').value='';$('impHint').textContent='Aggiunti '+r.add+' giocatori'+(r.upd?', '+r.upd+' aggiornati':'')};
+function readJson(f,cb){const rd=new FileReader();rd.onload=()=>{let o=null;try{o=JSON.parse(rd.result)}catch(e){}cb(o)};rd.readAsText(f)}
+function rosaFrom(o){const a=Array.isArray(o)?o:o&&(Array.isArray(o.giocatori)?o.giocatori:Array.isArray(o.rosa)?o.rosa:null);return a?a.filter(g=>g&&g.nome).map(g=>({nome:g.nome,tel:Array.isArray(g.tel)?g.tel:[]})):null}
+$('bImpF').onclick=()=>$('impF').click();
+$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)impFile(f,$('impHint'),false)};
+
+/* ---------- partita ---------- */
+const PF={pData:'data',pOra:'ora',pRit:'rit',pAvv:'avv',pGir:'gir',pGio:'gio',pCn:'cn',pCi:'ci',pCl:'cl',pCm:'cm',pNote:'note'};
+function renderPart(){const m=M();Object.keys(PF).forEach(k=>$(k).value=m[PF[k]]||'');$('pCasa').classList.toggle('act',m.casa);$('pFuori').classList.toggle('act',!m.casa);
+  $('pSent').hidden=!m.log.some(l=>/inviat/.test(l.x))&&!Object.keys(m.sent).length;$('pSaved').textContent='';
+  const cs=[];if(D.set.casa.n||D.set.casa.i)cs.push(['h','Campo di casa: '+[D.set.casa.n,D.set.casa.l].filter(Boolean).join(', ')]);
+  D.campi.forEach((c,i)=>cs.push([i,[c.n,c.l].filter(Boolean).join(', ')]));
+  $('pCampi').innerHTML='<option value="">'+(cs.length?'Scegli un campo già usato…':'I campi usati compariranno qui')+'</option>'+cs.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('');$('pCampi').disabled=!cs.length;
+  mapUi()}
+function mapUi(){const m=M(),u=mapsUrl(m);$('aMap').href=u||'#';$('aMap').classList.toggle('dis',!u);$('aMap').style.opacity=u?1:.45;
+  $('mapU').textContent=m.geo&&!/^https?:/i.test(m.cm.trim())?'Posizione GPS salvata ('+m.geo+'). Per toglierla svuota e riscrivi l\'indirizzo.':u?(/^https?:/i.test(m.cm.trim())?'Uso il link incollato.':'Il link per i genitori si crea da nome, indirizzo e comune del campo.'):'Scrivi il campo per creare il link di Google Maps.'}
+let savedT=null;
+function touched(){save();strip();mapUi();$('pSaved').textContent='Salvato ✓';clearTimeout(savedT);savedT=setTimeout(()=>$('pSaved').textContent='',1500)}
+Object.keys(PF).forEach(k=>$(k).addEventListener('input',()=>{const m=M();m[PF[k]]=$(k).value;if(['pCn','pCi','pCl'].includes(k))m.geo='';touched()}));
+$('pOra').addEventListener('change',()=>{const m=M();if(m.ora&&!m.rit){const k=parseInt(D.set.rit)||0;if(k>0){m.rit=minus(m.ora,k);$('pRit').value=m.rit;touched()}}});
+const isHome=m=>{const c=D.set.casa;return normN(m.cn)===normN(c.n)&&normN(m.ci)===normN(c.i)&&normN(m.cl)===normN(c.l)};
+const setHome=m=>{const c=D.set.casa;m.cn=c.n;m.ci=c.i;m.cl=c.l;m.cm=c.m;m.geo=''};
+/* In casa: propone il campo di casa. Fuori casa: toglie il campo di casa, così si scrive quello della trasferta */
+$('pCasa').onclick=()=>{const m=M();m.casa=true;if(D.set.casa.n||D.set.casa.l)setHome(m);renderPart();touched()};
+$('pFuori').onclick=()=>{const m=M();m.casa=false;if(isHome(m)){m.cn=m.ci=m.cl=m.cm=m.geo='';}renderPart();touched();if(!m.cn)setTimeout(()=>$('pCn').focus(),50)};
+$('pCampi').onchange=()=>{const v=$('pCampi').value;if(v==='')return;const c=v==='h'?{n:D.set.casa.n,i:D.set.casa.i,l:D.set.casa.l,m:D.set.casa.m,g:''}:D.campi[+v];if(!c)return;
+  const m=M();m.cn=c.n||'';m.ci=c.i||'';m.cl=c.l||'';m.cm=c.m||'';m.geo=c.g||'';renderPart();touched()};
+$('aMap').onclick=e=>{if(!mapsUrl(M())){e.preventDefault();toast('Prima scrivi il campo')}};
+$('bGeo').onclick=()=>{if(!navigator.geolocation){toast('Questo telefono non dà la posizione');return}
+  $('bGeo').textContent='Cerco la posizione…';
+  navigator.geolocation.getCurrentPosition(p=>{const m=M();m.geo=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);m.cm='';$('pCm').value='';$('bGeo').textContent='Usa la mia posizione';touched();toast('Posizione del campo salvata')},
+    ()=>{$('bGeo').textContent='Usa la mia posizione';toast('Posizione non disponibile: scrivi l\'indirizzo o incolla il link di Google Maps')},{enableHighAccuracy:true,timeout:15000})};
+let newArm=0;
+/* nuova convocazione: ripropone data +7 giorni, orari, girone, giornata +1 e note; avversario vuoto; campo di casa */
+function nextConv(){const p=D.conv.find(x=>x.id===D.cur),c=newConv(D.set);if(!p)return c;
+  if(okD(p.data)){const d=parseD(p.data),t=parseD(isoD(new Date()));do{d.setDate(d.getDate()+7)}while(d<t);c.data=isoD(d)}
+  c.ora=p.ora;c.rit=p.rit;c.gir=p.gir;c.gio=/^\d+$/.test(String(p.gio).trim())?String(+p.gio+1):'';if(p.note.trim())c.note=p.note;return c}
+function newConvAsk(btn){const m=M();if((m.avv.trim()||m.sel.length)&&Date.now()-newArm>4000){newArm=Date.now();btn.textContent='Tocca ancora per confermare';setTimeout(()=>btn.textContent='Nuova convocazione',4000);return}
+  newArm=0;btn.textContent='Nuova convocazione';const c=nextConv();D.conv.push(c);D.cur=c.id;save();show('part');
+  const h=$('rgHint');h.classList.remove('err');h.textContent='Nuova convocazione: ho riproposto '+(c.data?'data (una settimana dopo), ':'')+'orari, girone, giornata e note. Scrivi l\'avversario e controlla tutto. Quella di prima resta nello Storico.'}
+$('bNew').onclick=()=>newConvAsk($('bNew'));$('bNew2').onclick=()=>newConvAsk($('bNew2'));
+$('bGoConv2').onclick=()=>show('conv');
+/* importa i dati della partita dal Rapporto gara della Delegazione (file Word .docx) */
+let zipP=null;
+const jszip=()=>zipP||(zipP=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const sc=document.createElement('script');sc.src='jszip.min.js';sc.onload=()=>res(window.JSZip);sc.onerror=()=>{zipP=null;rej()};document.head.appendChild(sc)}));
+const xmlTxt=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(a,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+const niceCase=s=>String(s||'').trim().split(/\s+/).map(w=>/\./.test(w)||/^[A-Z]{1,3}$/.test(w)&&w.length<=2?w.toUpperCase():titleC(w)).join(' ');
+function parseRg(xml){const P=xml.split(/<\/w:p>/).map(p=>xmlTxt((p.match(/<w:t[^>]*>[^<]*<\/w:t>|<w:tab\/>/g)||[]).map(t=>t==='<w:tab/>'?' ':t.replace(/<[^>]+>/g,'')).join(''))).map(t=>t.replace(/_+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const find=re=>{for(const t of P){const m=t.match(re);if(m)return m}return null};const o={};
+  const g=find(/\bGARA\s*:\s*(.+?)\s+[-–]\s+(.+)$/i);if(g){o.home=g[1].trim();o.away=g[2].trim()}
+  let m=find(/Valevole per la\s*(\d+)/i);if(m)o.gio=m[1];
+  m=find(/GIRONE\s+([A-Z0-9]{1,3})\b/i);if(m)o.gir=m[1].toUpperCase();
+  m=find(/\bdel\s+(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/i);if(m){const y=m[3].length===2?2000+(+m[3]):+m[3];o.data=y+'-'+pad(+m[2])+'-'+pad(+m[1])}
+  m=find(/\bore\s+(\d{1,2})[.:,](\d{2})/i);if(m)o.ora=pad(+m[1])+':'+m[2];
+  m=find(/Disputata a\s+(.+?)\s+campo\s+(.+)$/i);if(m){o.loc=m[1].trim();o.campo=m[2].trim()}
+  return o}
+$('bRg').onclick=()=>$('rgF').click();
+$('rgF').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const h=$('rgHint');h.classList.remove('err');h.textContent='Leggo il Rapporto gara…';
+  let o;try{const Z=await jszip();const z=await Z.loadAsync(f);const x=z.file('word/document.xml');if(!x)throw 0;o=parseRg(await x.async('string'))}
+  catch(err){h.classList.add('err');h.textContent='Non riesco a leggere il file: scegli il Rapporto gara in formato Word (.docx)';return}
+  if(!o.home&&!o.data){h.classList.add('err');h.textContent='Nel file non trovo i dati della gara (riga «GARA:»)';return}
+  const soc=normN(D.set.soc),hi=normN(o.home).includes(soc),ai=normN(o.away).includes(soc);
+  const casa=hi||!ai,avv=niceCase(casa?o.away:o.home);
+  let m=M();
+  if((m.avv.trim()&&normN(m.avv)!==normN(avv))||(m.data&&o.data&&m.data!==o.data)){if(m.avv.trim()||m.sel.length){const c=nextConv();D.conv.push(c);D.cur=c.id;m=c}}
+  m.avv=avv||m.avv;m.casa=casa;if(o.gir)m.gir=o.gir;if(o.gio)m.gio=o.gio;if(o.data)m.data=o.data;
+  if(o.ora){m.ora=o.ora;const k=parseInt(D.set.rit)||0;m.rit=k>0?minus(o.ora,k):m.rit}
+  if(o.loc||o.campo){const cn=o.campo?(/^(comunale|parrocchiale|privato)$/i.test(o.campo)?'Campo '+o.campo.toLowerCase():niceCase(o.campo)):'';const loc=titleC(o.loc||'');
+    const hc=D.set.casa,same=loc&&normN(hc.l).split(' ')[0]===normN(loc).split(' ')[0];
+    if(same){m.cn=hc.n||cn;m.ci=hc.i;m.cl=hc.l;m.cm=hc.m}else{const sv=D.campi.find(c=>normN(c.l).split(' ')[0]===normN(loc).split(' ')[0]&&normN(c.n)===normN(cn));m.cn=cn;m.ci=sv?sv.i:'';m.cl=sv?sv.l:loc;m.cm=sv?sv.m:''}m.geo=''}
+  m.log.push({t:Date.now(),x:'Dati partita importati dal Rapporto gara'});save();renderPart();strip();
+  h.textContent='Importato: '+teamLine(m)+(m.data?', '+dLong(m.data):'')+(m.ora?' ore '+tm(m.ora):'')+'. Controlla e completa il campo.'};
+
+/* ---------- convocati ---------- */
+function histCount(skip){const c={};D.conv.forEach(x=>{if(x.id!==skip&&x.okAt)x.sel.forEach(id=>{if(!(x.ass&&x.ass[id]))c[id]=(c[id]||0)+1})});return c}
+function renderConv(){const m=M(),r=sortR(),hc=histCount(m.id);
+  $('cvList').innerHTML=r.map(p=>{const on=m.sel.includes(p.id),pp=parts(p.nome),k=hc[p.id]||0;
+    return `<label class="cv${on?' on':''}"><input type="checkbox" data-cv="${p.id}"${on?' checked':''}><span><b>${esc(pp[0])}</b> ${esc(pp[1])}<small>${k?k+(k>1?' presenze':' presenza')+' finora':'nessuna presenza finora'}</small></span></label>`}).join('')
+    ||'<div class="empty">La rosa è vuota.<button class="pri" id="bGoRosa">Vai alla Rosa</button></div>';
+  if($('bGoRosa'))$('bGoRosa').onclick=()=>show('rosa');cvState()}
+function cvState(){const m=M(),n=m.sel.length;$('cvN').textContent=n+' su '+D.rosa.length;
+  $('cvLead').textContent=m.okAt?'Lista confermata il '+dhm(m.okAt)+'. Se cambi qualcosa, confermala di nuovo.':'Sono tutti convocati: togli la spunta solo a chi non convochi, poi conferma la lista.';
+  $('bCvOk').textContent=m.okAt?'Lista confermata · vai al Prospetto':'Conferma convocati ('+n+')';$('bCvOk').disabled=!n;
+  $('cvMsg').textContent=n&&!m.okAt&&m.log.some(l=>/inviat/.test(l.x))?'Hai già inviato il prospetto: dopo la conferma invialo di nuovo':'';$('cvMsg').classList.add('err')}
+$('cvList').addEventListener('change',e=>{const id=+e.target.dataset.cv;if(!id)return;const m=M();
+  m.sel=e.target.checked?m.sel.concat(id):m.sel.filter(x=>x!==id);m.okAt=0;m.auto=false;e.target.closest('.cv').classList.toggle('on',e.target.checked);save();strip();cvState()});
+$('bAll').onclick=()=>{const m=M();m.sel=D.rosa.map(r=>r.id);m.okAt=0;m.auto=true;save();renderConv();strip()};
+$('bNone').onclick=()=>{const m=M();m.sel=[];m.okAt=0;m.auto=false;save();renderConv();strip()};
+$('bCvOk').onclick=()=>{const m=M();if(!m.sel.length)return;
+  if(!m.okAt){m.okAt=Date.now();m.names={};m.sel.forEach(id=>m.names[id]=nameOf(m,id));m.log.push({t:m.okAt,x:'Lista convocati confermata ('+m.sel.length+')'});
+    if(m.cn.trim()||m.ci.trim()){const k=normN(m.cn+' '+m.cl),c={n:m.cn.trim(),i:m.ci.trim(),l:m.cl.trim(),m:m.cm.trim(),g:m.geo};const i=D.campi.findIndex(x=>normN(x.n+' '+x.l)===k);if(i>=0)D.campi[i]=c;else D.campi.push(c)}
+    save()}
+  show('pros')};
+$('bGoConv').onclick=()=>show('conv');
+
+/* ---------- prospetto (immagine) ---------- */
+const SANS='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',ANT='Anton,Impact,"Arial Narrow",sans-serif';
+const imgs={};
+const loadImg=src=>imgs[src]||(imgs[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}));
+function fit(g,t,fam,w,max,min,wt){let s=max;for(;s>min;s-=2){g.font=(wt?wt+' ':'')+s+'px '+fam;if(g.measureText(t).width<=w)break}g.font=(wt?wt+' ':'')+s+'px '+fam;return s}
+function wrap(g,t,w){const out=[];String(t).split('\n').forEach(par=>{let l='';par.split(/\s+/).filter(Boolean).forEach(x=>{const n=l?l+' '+x:x;if(g.measureText(n).width>w&&l){out.push(l);l=x}else l=n});if(l)out.push(l)});return out}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+let sheetLinks=[];
+function pill(g,x,y,w,h,bg,fg,t,line){rr(g,x,y,w,h,h/2);g.fillStyle=bg;g.fill();if(line){g.strokeStyle=line;g.lineWidth=3;g.stroke()}g.fillStyle=fg;g.textAlign='center';fit(g,t,SANS,w-60,32,22,'700');g.fillText(t,x+w/2,y+h/2+11);g.textAlign='left'}
+function drawSheet(g,m,lr,la,pdf){const W=1080,X=60,CW=W-120,B='#1a4095',S='#2d63bb',INK='#10203f',MUT='#56657d',PALE='#eaf0fb',LN='#d8e0ec',s=D.set;
+  g.fillStyle='#fff';g.fillRect(0,0,W,g.canvas.height);g.textBaseline='alphabetic';
+  if(lr)g.drawImage(lr,36,30,214,214);if(la)g.drawImage(la,W-36-170,30,170,215);
+  g.textAlign='center';g.fillStyle=B;fit(g,s.soc.toUpperCase(),ANT,520,112,56);g.fillText(s.soc.toUpperCase(),W/2,150);
+  g.fillStyle=S;fit(g,s.cat,'Kaushan,cursive',520,70,36);g.fillText(s.cat,W/2,222);
+  g.fillStyle=MUT;g.font='600 26px '+SANS;g.fillText('Stagione '+season(m.data),W/2,264);
+  let y=292;let gr=g.createLinearGradient(0,y,0,y+124);gr.addColorStop(0,B);gr.addColorStop(1,S);g.fillStyle=gr;g.fillRect(0,y,W,124);
+  g.fillStyle='#fff';g.font='88px '+ANT;g.fillText('CONVOCAZIONE',W/2,y+100);y+=124+70;
+  const tl=teamLine(m).toUpperCase();g.fillStyle=INK;fit(g,tl,ANT,CW,68,46);
+  if(g.measureText(tl).width>CW){const p=tl.split(' – ');fit(g,p[0]+' –',ANT,CW,60,40);g.fillText(p[0]+' –',W/2,y);y+=70;fit(g,p.slice(1).join(' – '),ANT,CW,60,40);g.fillText(p.slice(1).join(' – '),W/2,y)}else g.fillText(tl,W/2,y);
+  const sub=[m.gir&&'Girone '+m.gir,m.gio&&'Giornata '+m.gio,m.casa?'in casa':'in trasferta'].filter(Boolean).join(' · ');
+  y+=46;g.fillStyle=MUT;g.font='500 28px '+SANS;g.fillText(sub,W/2,y);y+=36;
+  g.textAlign='left';const LX=X+210,VW=CW-210;
+  const row=(lab,lines)=>{g.strokeStyle=LN;g.lineWidth=2;g.beginPath();g.moveTo(X,y);g.lineTo(X+CW,y);g.stroke();y+=58;
+    g.fillStyle=S;g.font='32px '+ANT;g.fillText(lab,X,y);let first=true;
+    lines.forEach(l=>{g.fillStyle=first?INK:MUT;g.font=(first?'700 38px ':'500 32px ')+SANS;wrap(g,l,VW).forEach(t=>{g.fillText(t,LX,y);y+=first?48:42});first=false});y+=8};
+  row('DATA',[m.data?cap(dLong(m.data)):'da definire']);
+  row('ORARI',[[m.rit&&'Ritrovo '+tm(m.rit),m.ora&&'Inizio '+tm(m.ora)].filter(Boolean).join('   ·   ')||'da definire']);
+  row('CAMPO',[m.cn.trim()||m.ci.trim()||'da definire'].concat(m.cn.trim()?[[m.ci.trim(),m.cl.trim()].filter(Boolean).join(', ')].filter(Boolean):m.cl.trim()?[m.cl.trim()]:[]));
+  g.strokeStyle=LN;g.beginPath();g.moveTo(X,y);g.lineTo(X+CW,y);g.stroke();
+  const mu=mapsUrl(m);if(pdf&&mu){y+=26;pill(g,X,y,CW,78,S,'#fff','Apri il percorso su Google Maps');sheetLinks.push({x:X,y,w:CW,h:78,url:mu});y+=78}
+  y+=82;
+  const ids=convIds(m);g.fillStyle=B;g.font='46px '+ANT;g.fillText('GIOCATORI CONVOCATI',X,y);g.textAlign='right';g.fillText(String(ids.length),X+CW,y);g.textAlign='left';y+=26;
+  const cols=ids.length>8?2:1,rows=Math.ceil(ids.length/cols),RH=68,GAP=40,colW=(CW-GAP*(cols-1))/cols;
+  ids.forEach((id,i)=>{const c=Math.floor(i/rows),r=i%rows,x=X+c*(colW+GAP),yy=y+r*RH,cy=yy+RH/2;
+    g.fillStyle=B;g.beginPath();g.arc(x+25,cy,25,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font='700 24px '+SANS;g.fillText(String(i+1),x+25,cy+9);g.textAlign='left';
+    const pp=parts(nameOf(m,id)),a=pp[0].toUpperCase(),b=pp[1]?' '+pp[1]:'';let fs=36;
+    for(;fs>22;fs-=2){g.font='800 '+fs+'px '+SANS;const wa=g.measureText(a).width;g.font='500 '+fs+'px '+SANS;if(wa+g.measureText(b).width<=colW-70)break}
+    g.font='800 '+fs+'px '+SANS;g.fillStyle=INK;g.fillText(a,x+66,cy+fs*.36);const wa=g.measureText(a).width;g.font='500 '+fs+'px '+SANS;g.fillText(b,x+66+wa,cy+fs*.36);
+    g.strokeStyle='#e6ebf3';g.lineWidth=2;g.beginPath();g.moveTo(x+60,yy+RH);g.lineTo(x+colW,yy+RH);g.stroke()});
+  y+=rows*RH+40;
+  if(m.note.trim()){g.font='500 31px '+SANS;const nl=wrap(g,m.note.trim(),CW-60),h=40+34+nl.length*42+26;rr(g,X,y,CW,h,22);g.fillStyle=PALE;g.fill();
+    g.fillStyle=S;g.font='28px '+ANT;g.fillText('DA PORTARE E NOTE',X+30,y+56);g.fillStyle=INK;g.font='500 31px '+SANS;nl.forEach((t,i)=>g.fillText(t,X+30,y+56+46+i*42));y+=h+36}
+  g.textAlign='center';g.fillStyle=INK;g.font='700 30px '+SANS;g.fillText('Non serve confermare: vi aspettiamo tutti.',W/2,y+30);y+=58;
+  const au=absUrl(m,'');if(pdf&&au){pill(g,X,y,CW,80,'#fdeceb','#b3261e','Non può venire? Tocca qui e avvisa l\'allenatore','#b3261e');sheetLinks.push({x:X,y,w:CW,h:80,url:au});y+=80+36}
+  else{g.textAlign='center';g.fillStyle=MUT;g.font='500 27px '+SANS;g.fillText('Solo se non potete esserci, avvisate con il link nel messaggio.',W/2,y+4);g.textAlign='left';y+=40}
+  const cl=[coach()&&'Allenatore '+coach(),dirig()&&'Dirigente '+dirig()].filter(Boolean),fh=170+cl.length*48;gr=g.createLinearGradient(0,y,0,y+fh);gr.addColorStop(0,S);gr.addColorStop(1,B);g.fillStyle=gr;g.fillRect(0,y,W,fh);g.textAlign='center';g.fillStyle='#fff';let fy=y+56;
+  cl.forEach(t=>{g.font='600 30px '+SANS;g.fillText(t,W/2,fy);fy+=48});if(cl.length)fy+=6;
+  g.font='70px Kaushan,cursive';g.fillText('Forza '+s.soc,W/2,fy+20);
+  if(!pdf&&mapsUrl(m)){g.font='500 23px '+SANS;g.globalAlpha=.88;g.fillText('Il link per raggiungere il campo è nel messaggio WhatsApp',W/2,y+fh-20);g.globalAlpha=1}
+  return y+fh}
+let imgBlob=null,pdfBlob=null,pdfErr=false,paintKey='',pdfP=null;
+const jspdf=()=>pdfP||(pdfP=new Promise((res,rej)=>{if(window.jspdf)return res(window.jspdf);const sc=document.createElement('script');sc.src='jspdf.umd.min.js';sc.onload=()=>res(window.jspdf);sc.onerror=()=>{pdfP=null;rej()};document.head.appendChild(sc)}));
+async function sheetCanvas(m,pdf,K){const im=await Promise.all([loadImg('logo-rt.jpg'),loadImg('logo-acp.jpg')]);
+  const cv=document.createElement('canvas');cv.width=Math.round(1080*K);cv.height=Math.round(3600*K);const g=cv.getContext('2d');g.scale(K,K);sheetLinks=[];
+  const H=Math.ceil(drawSheet(g,m,im[0],im[1],pdf)),out=document.createElement('canvas');out.width=cv.width;out.height=Math.round(H*K);out.getContext('2d').drawImage(cv,0,0);return {out,H,links:sheetLinks.slice()}}
+async function paint(m){const s=D.set,key=JSON.stringify([m.data,m.ora,m.rit,m.avv,m.casa,m.gir,m.gio,m.cn,m.ci,m.cl,m.cm,m.geo,m.note,convIds(m).map(id=>nameOf(m,id)),s.soc,s.cat,s.sq,s.all,s.allCell,s.dir,s.dirCell,s.pref]);
+  if(key===paintKey&&$('prImg').src)return;paintKey=key;pdfBlob=null;imgBlob=null;pdfErr=false;
+  try{await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('60px Kaushan')])}catch(e){}
+  const P=await sheetCanvas(m,true,1.5);if(paintKey!==key)return;const jpg=P.out.toDataURL('image/jpeg',.86);$('prImg').src=jpg;
+  const I=await sheetCanvas(m,false,1);const ib=await new Promise(r=>I.out.toBlob(r,'image/png'));if(paintKey!==key)return;imgBlob=ib;
+  try{const lib=await jspdf(),wm=210,hm=wm*P.H/1080,k=wm/1080,doc=new lib.jsPDF({unit:'mm',format:[wm,hm],compress:true});
+    doc.setProperties({title:'Convocazione '+teamLine(m)+(m.data?' – '+dLong(m.data):''),subject:s.soc+' '+s.cat,creator:'Real Terme Blu Convocazioni'});
+    doc.addImage(jpg,'JPEG',0,0,wm,hm,undefined,'FAST');P.links.forEach(l=>doc.link(l.x*k,l.y*k,l.w*k,l.h*k,{url:l.url}));
+    if(paintKey===key)pdfBlob=doc.output('blob')}catch(e){pdfErr=true}}
+const pdfName=m=>('Convocazione '+teamLine(m)+(okD(m.data)?' '+m.data.split('-').reverse().join('-'):'')).replace(/[–—]/g,'-').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()+'.pdf';
+const fname=m=>'convocazione-'+(m.data||'partita')+'-'+(normN(m.avv).replace(/ /g,'-')||'avversario')+'.png';
+
+/* ---------- prospetto (invio) ---------- */
+function renderPros(){const m=M(),ok=!!(m.okAt&&m.sel.length);$('prNone').hidden=ok;$('prBox').hidden=!ok;
+  if(!ok){$('prNoneT').textContent=m.sel.length?'La lista dei convocati è cambiata: confermala per creare il prospetto.':'Prima scegli i convocati e conferma la lista: il prospetto si crea da solo.';return}
+  const mi=missing(m),noC=!D.set.all.trim()||!replyTo();$('prMiss').hidden=!mi.length&&!noC;
+  $('prMiss').innerHTML=(mi.length?'<div>Mancano: <b>'+mi.join(', ')+'</b>. <button class="btn sm" id="bGoPart" style="display:inline-flex;margin:4px 0 0 6px">Completa in Partita</button></div>':'')+(noC?'<div style="margin-top:6px">'+(!replyTo()?'Manca il cellulare dell\'allenatore: serve per il link «non può venire».':'Manca il nome dell\'allenatore.')+' <button class="btn sm" id="bGoAll" style="display:inline-flex;margin:4px 0 0 6px">Scrivilo in Impostazioni</button></div>':'');
+  if($('bGoPart'))$('bGoPart').onclick=()=>show('part');
+  if($('bGoAll'))$('bGoAll').onclick=()=>{show('set');setTimeout(()=>$('sAll').focus(),100)};
+  paint(m);const txt=msgAll(m),s=D.set;$('prTxt').textContent=txt;
+  const ds=s.dest.map((d,i)=>({n:d.n.trim()||'Numero '+(i+1),p:phone(d.p,s.pref),i})).filter(d=>d.p);
+  $('destL').innerHTML=ds.length?ds.map(d=>{const last=m.log.filter(l=>l.d==='d'+d.i).pop();return `<a class="wa full" target="_blank" rel="noopener" href="${esc(waTo(d.p,txt))}" data-wa="d" data-i="${d.i}">${ICON}<span>Invia a ${esc(d.n)}<small>${last?'inviato il '+dhm(last.t):'+'+esc(d.p)}</small></span></a>`}).join('')
+    :'<div class="note" style="background:var(--pale);margin:0">Nessun numero impostato per l\'invio del prospetto. <button class="btn sm" id="bGoSet" style="display:inline-flex;margin-top:6px">Imposta il numero WhatsApp</button></div>';
+  if($('bGoSet'))$('bGoSet').onclick=()=>show('set');
+  $('aGroup').href=waAny(txt);$('aGroup').innerHTML=ICON+'<span>Gruppo genitori<small>si apre WhatsApp: scegli il gruppo</small></span>';
+  const modo=s.modo;$('secA').style.order=modo==='singoli'?2:1;$('secB').style.order=modo==='singoli'?1:2;
+  $('secBt').textContent=modo==='unico'?'Assenze segnalate dai genitori':'Messaggi ai singoli genitori e assenze';
+  const ids=convIds(m),sentP=ids.filter(id=>Object.keys(m.sent).some(k=>k.split(':')[0]==id)).length,ass=ids.filter(id=>m.ass[id]).length;
+  $('tally').innerHTML=(modo!=='unico'?'<span><b>'+sentP+'</b>/'+ids.length+' avvisati</span>':'')+'<span><b>'+(ids.length-ass)+'</b> presenti previsti</span><span><b>'+ass+'</b> assent'+(ass===1?'e':'i')+'</span>';
+  $('prList').innerHTML=ids.map(id=>{const t=telsOf(id),st=t.map(x=>m.sent[id+':'+x.i]).filter(Boolean),pp=parts(nameOf(m,id));
+    const ab=!!m.ass[id],info=[ab?'non può venire':'',st.length?'avvisato '+dhm(Math.max.apply(null,st)):''].filter(Boolean).join(' · ');
+    const btns=modo==='unico'?'':t.length?t.map(x=>`<a class="wa" target="_blank" rel="noopener" href="${esc(waTo(x.p,msgOne(m,id)))}" data-wa="p" data-id="${id}" data-i="${x.i}">${ICON}${esc(x.l)}${m.sent[id+':'+x.i]?' ✓':''}</a>`).join(''):(locked()?'<span class="small" style="color:var(--red)">Nessun numero WhatsApp</span>':`<button class="miss" data-addtel="${id}">Nessun numero: aggiungilo</button>`);
+    return `<div class="pr${ab?' ab':''}"><div class="nm"><span><b>${esc(pp[0])}</b> ${esc(pp[1])}<small class="${ab?'no':''}">${info||(modo==='unico'?'atteso':'da avvisare')}</small></span><button class="cf${ab?' on':''}" data-cf="${id}" aria-pressed="${ab}">${ab?'Assente ✕':'Segna assente'}</button></div>${btns?'<div class="pc">'+btns+'</div>':''}</div>`}).join('');
+  $('prLog').innerHTML=m.log.slice().reverse().map(l=>`<div><span>${dhm(l.t)}</span>${esc(l.x)}</div>`).join('')||'<div>ancora nulla</div>'}
+$('prList').addEventListener('click',e=>{const c=e.target.closest('[data-cf]');if(c){const m=M(),id=+c.dataset.cf,n=nameOf(m,id);if(m.ass[id]){delete m.ass[id];m.log.push({t:Date.now(),x:n+' di nuovo disponibile'})}else{m.ass[id]=1;m.log.push({t:Date.now(),x:n+' non può venire'})}save();strip();renderPros();return}
+  const a=e.target.closest('[data-addtel]');if(a){if(locked()){lockMsg();return}show('rosa');openPm(+a.dataset.addtel)}});
+/* tocco su un tasto WhatsApp: registra l'invio; nella simulazione mostra il messaggio invece di aprire WhatsApp */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-wa]');if(!a)return;const m=M(),k=a.dataset.wa,now=Date.now();let who='',txt='';
+  if(k==='d'){const d=D.set.dest[+a.dataset.i]||{};who=(d.n||'numero impostato').trim();txt=msgAll(m);m.log.push({t:now,x:'Prospetto inviato a '+who,d:'d'+a.dataset.i})}
+  else if(k==='g'){who='gruppo genitori';txt=msgAll(m);m.log.push({t:now,x:'Prospetto inviato al gruppo genitori',d:'g'})}
+  else{const id=+a.dataset.id,t=telsOf(id).find(x=>x.i===+a.dataset.i)||{};who=(t.l||'genitore')+' di '+first(nameOf(m,id));txt=msgOne(m,id);m.sent[id+':'+a.dataset.i]=now;m.log.push({t:now,x:'Messaggio a '+who})}
+  save();strip();
+  if(D.demo){e.preventDefault();$('simT').textContent='Messaggio per '+who;$('simS').textContent='Dati di esempio: con i dati veri qui si apre WhatsApp con questo messaggio già scritto, pronto da inviare.';$('simTxt').textContent=txt;$('simM').hidden=false}
+  setTimeout(renderPros,300)});
+$('simNo').onclick=()=>{$('simM').hidden=true};
+$('bCopy').onclick=()=>{const t=msgAll(M());const done=()=>$('prHint').textContent='Testo copiato: incollalo nella chat';
+  try{navigator.clipboard.writeText(t).then(done,()=>{$('prHint').textContent='Copia non riuscita: apri «Vedi il testo del messaggio» e copialo da lì'})}catch(e){$('prHint').textContent='Copia non riuscita: apri «Vedi il testo del messaggio» e copialo da lì'}};
+let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){}})();
+async function giveFile(blob,name){
+  if(!FRAME&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'abort'}}
+  if(DL){try{await DL.save({filename:name,data:blob});return 'saved'}catch(e){const c=e&&e.code;if(c==='declined')return 'abort';if(c==='rate_limited')return 'busy';if(c==='host_unavailable')return 'host'}}
+  if(!FRAME){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return 'saved'}catch(e){}}
+  return 'none'}
+const FAIL={busy:'C\'è già una richiesta aperta: rispondi a quella e riprova',host:'Da qui il file non si può salvare: apri l\'app dal browser del telefono (Safari o Chrome)',none:'Su questo telefono il file non si può salvare: tieni premuto sull\'immagine del prospetto per salvarla, oppure usa i tasti verdi'};
+$('bShare').onclick=async()=>{const m=M(),h=$('prHint');if(!imgBlob){h.textContent='Attendi: il prospetto si sta preparando';return}
+  const r=await giveFile(imgBlob,fname(m));if(r==='abort')return;
+  if(r==='shared'||r==='saved'){m.log.push({t:Date.now(),x:'Immagine del prospetto '+(r==='shared'?'inviata':'salvata')});save();renderPros();$('prHint').textContent=r==='shared'?'Immagine inviata':'Immagine salvata: in WhatsApp allegala dalla graffetta → Galleria o Documento'}else $('prHint').textContent=FAIL[r]};
+$('bPdf').onclick=async()=>{const m=M(),h=$('prHint');if(!pdfBlob){h.textContent=pdfErr?'Non riesco a creare il PDF: usa l\'immagine':'Attendi un attimo: il PDF si sta preparando';return}
+  const r=await giveFile(pdfBlob,pdfName(m));if(r==='abort')return;
+  if(r==='shared'||r==='saved'){m.log.push({t:Date.now(),x:'PDF del prospetto '+(r==='shared'?'inviato':'salvato')});save();renderPros();$('prHint').textContent=r==='shared'?'PDF inviato':'PDF salvato: in WhatsApp tocca la graffetta → Documento e scegli il file'}else $('prHint').textContent=FAIL[r]};
+/* ---------- storico ---------- */
+let stOpen=null,stDelArm=null;
+function renderSt(){const L=D.conv.filter(c=>c.avv.trim()||c.sel.length||c.id===D.cur).sort((a,b)=>(b.data||'9').localeCompare(a.data||'9')||b.cr-a.cr);
+  $('stList').innerHTML=L.map(c=>{const n=c.sel.length,cf=c.sel.filter(id=>c.ass&&c.ass[id]).length,sent=c.log.some(l=>/inviat|Messaggio/.test(l.x)),cur=c.id===D.cur;
+    return `<div class="it${cur?' cur':''}"><button data-st="${c.id}"><b>${esc(c.data?cap(dShort(c.data)):'Senza data')}${cur?'<span class="tag">in uso</span>':''}</b>${esc(c.avv.trim()?teamLine(c):'Partita da impostare')}<br><small>${n} convocat${n===1?'o':'i'}${c.okAt?'':' · lista da confermare'}${sent?' · inviato':''}${cf?' · '+cf+' assent'+(cf===1?'e':'i'):''}</small></button>${stOpen===c.id?`<div class="act2"><button class="btn" data-sto="${c.id}"${cur?' disabled':''}>${cur?'Già in uso':'Apri'}</button><button class="btn warn" data-std="${c.id}">${stDelArm===c.id?'Tocca ancora: elimina':'Elimina'}</button></div>`:''}</div>`}).join('')||'<div class="empty">Ancora nessuna convocazione.</div>';
+  const hc=histCount(null),tot=D.conv.filter(c=>c.okAt).length,R=sortR(),mx=Math.max(1,...R.map(r=>hc[r.id]||0));
+  $('stStatL').textContent=tot?'Su '+tot+' convocazioni confermate, assenze escluse: utile per far giocare tutti a turno.':'Compare dopo la prima lista confermata.';
+  $('stBars').innerHTML=tot?R.map(r=>{const k=hc[r.id]||0;return `<div class="bar"><span>${esc(r.nome)}<i style="width:${Math.round(k/mx*100)}%"></i></span><b>${k}</b></div>`}).join(''):''}
+$('stList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.st){stOpen=stOpen===b.dataset.st?null:b.dataset.st;stDelArm=null;renderSt();return}
+  if(b.dataset.sto){D.cur=b.dataset.sto;save();stOpen=null;show('pros');toast('Convocazione aperta');return}
+  if(b.dataset.std){const id=b.dataset.std;if(stDelArm!==id){stDelArm=id;renderSt();return}
+    D.conv=D.conv.filter(c=>c.id!==id);if(D.cur===id)D.cur=null;stOpen=stDelArm=null;save();render();toast('Convocazione eliminata')}};
+
+/* ---------- impostazioni ---------- */
+const getS=k=>k.split('.').reduce((o,x)=>o[x],D.set);
+const putS=(k,v)=>{const p=k.split('.');let o=D.set;while(p.length>1)o=o[p.shift()];o[p[0]]=v};
+function renderRole(){const L=locked();$('roleAdm').hidden=L;$('roleUsr').hidden=!L;$('bRelock').hidden=L||!D.wasUser;
+  $('roleTxt').textContent=L?'Allenatore: prepari partite e convocazioni e le invii. Rosa, numeri, allenatore, dirigente e impostazioni li gestisce l\'amministratore.'
+    :D.pinH?'Amministratore: puoi modificare tutto. Per l\'allenatore crea il «File per l\'allenatore» qui sotto: sul suo telefono le modifiche restano bloccate.'
+    :'Amministratore: puoi modificare tutto. Imposta un PIN: serve per sbloccare le modifiche sul telefono dell\'allenatore.';
+  $('pinNewL').textContent=D.pinH?'Cambia PIN amministratore (da 4 a 8 cifre)':'PIN amministratore (da 4 a 8 cifre)';
+  document.querySelectorAll('.lk').forEach(b=>{b.classList.toggle('locked',L);let n=b.querySelector('.lkn');if(L&&!n){n=document.createElement('p');n.className='lkn';n.textContent='Bloccato: lo gestisce l\'amministratore';b.insertBefore(n,b.children[1])}if(n)n.hidden=!L;
+    b.querySelectorAll('input,textarea,button,select').forEach(el=>el.disabled=L)});
+  $('bExp').hidden=L;$('bWipe').disabled=L;$('shTxt').textContent=L?'Quando l\'amministratore ti manda un file dati aggiornato, salvalo e tocca «Importa dati»: rosa e impostazioni si aggiornano, le tue convocazioni restano.':'«Crea e invia file dati» prepara il file da mandare su WhatsApp all\'allenatore (rosa con i numeri dei genitori, allenatore, dirigente e impostazioni) oppure una copia completa per te. Sull\'altro telefono si salva il file e si tocca «Importa dati».'}
+function renderSet(){document.querySelectorAll('[data-s]').forEach(i=>i.value=getS(i.dataset.s)||'');renderDest();
+  document.querySelectorAll('[data-modo]').forEach(b=>b.classList.toggle('act',b.dataset.modo===D.set.modo));$('setHint').textContent='';$('expTxt').hidden=true;$('roleHint').textContent='';$('pinNew').value='';$('pinIn').value='';renderRole()}
+function renderDest(){const s=D.set;if(!s.dest.length)s.dest.push({n:'',p:''});
+  $('destEd').innerHTML=s.dest.map((d,i)=>`<div class="dr"><input data-dn="${i}" value="${esc(d.n)}" placeholder="Nome (es. Gruppo mamme)" aria-label="Nome del destinatario ${i+1}"><input data-dp="${i}" class="${d.p&&!phone(d.p,s.pref)?'bad':''}" value="${esc(d.p)}" type="tel" inputmode="tel" placeholder="333 1234567" aria-label="Numero WhatsApp ${i+1}"><button data-dx="${i}" aria-label="Togli il numero ${i+1}">×</button></div>`).join('')}
+$('destEd').addEventListener('input',e=>{const t=e.target,s=D.set;if(t.dataset.dn!=null)s.dest[+t.dataset.dn].n=t.value;if(t.dataset.dp!=null){s.dest[+t.dataset.dp].p=t.value;t.classList.toggle('bad',!!t.value.trim()&&!phone(t.value,s.pref))}save()});
+$('destEd').addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(!b)return;D.set.dest.splice(+b.dataset.dx,1);save();renderDest()});
+$('bDestAdd').onclick=()=>{if(locked())return;D.set.dest.push({n:'',p:''});save();renderDest();const l=$('destEd').querySelectorAll('[data-dn]');l[l.length-1].focus()};
+document.querySelectorAll('[data-s]').forEach(i=>i.addEventListener('input',()=>{putS(i.dataset.s,i.value);save();strip();$('setHint').textContent='Salvato ✓'}));
+$('modoSeg').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b||locked())return;D.set.modo=b.dataset.modo;save();renderSet();toast('Invio predefinito: '+b.textContent)};
+/* file dati: si crea qui e si importa su un altro telefono; il codice di controllo scarta i file non creati dall'app o modificati */
+const APPID='real-terme-convocazioni';
+const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+function pack(k){const dati={ruolo:k==='utente'?'utente':'admin',pin:D.pinH||'',set:D.set,rosa:D.rosa,conv:k==='utente'?[]:D.conv,campi:D.campi};return JSON.stringify({app:APPID,tipo:k==='utente'?'allenatore':'completo',versione:2,creato:new Date().toISOString(),da:D.set.all.trim(),dati,check:fnv(JSON.stringify(dati))})}
+function unpack(o){if(!o||o.app!==APPID)return {err:'Questo file non è stato creato dall\'app Real Terme Blu Convocazioni'};
+  if(o.versione>=2){if(!o.dati||!Array.isArray(o.dati.rosa)||fnv(JSON.stringify(o.dati))!==o.check)return {err:'Il file è stato modificato o è danneggiato: fattelo rimandare'};return {d:o.dati,creato:o.creato,da:o.da}}
+  if(Array.isArray(o.rosa))return {d:{set:o.set,rosa:o.rosa,conv:o.conv||[],campi:o.campi||[]},creato:o.esportato,da:''};
+  return {err:'File non valido'}}
+let impD=null,impAllArm=false;
+const selfFile=d=>!locked()&&D.pinH&&d.pin===D.pinH;
+function openImp(u){impD=u.d;impAllArm=false;$('impAll').textContent='Sostituisci tutto, anche le convocazioni';const d=u.d,st=d.set||{},R=d.rosa||[];
+  const toUser=d.ruolo==='utente'&&!selfFile(d);$('impAll').hidden=d.ruolo==='utente'||locked();
+  $('impSq').textContent=toUser?(locked()?'Aggiorna rosa e impostazioni':'Importa: questo telefono diventa dell\'allenatore'):'Importa rosa, allenatore e dirigente';
+  $('impSqT').textContent=toUser?(locked()?'Le tue convocazioni restano.':'Dopo l\'import rosa, numeri e impostazioni restano bloccate: si sbloccano solo con il PIN dell\'amministratore.'):'Prende la rosa, i numeri e le impostazioni del file. Le convocazioni di questo telefono restano.';
+  const withN=R.filter(r=>(r.tel||[]).some(t=>phone(t.p,st.pref||'39'))).length,cr=u.creato?new Date(u.creato):null;
+  $('impS').textContent='File creato'+(cr&&!isNaN(cr)?' il '+pad(cr.getDate())+'/'+pad(cr.getMonth()+1)+'/'+cr.getFullYear()+' alle '+hm(cr):'')+(u.da?' da '+u.da:'')+'.';
+  $('impL').innerHTML=['<b>'+R.length+'</b> giocatori, '+withN+' con numero WhatsApp','Allenatore: <b>'+esc([st.all,st.allCell].filter(Boolean).join(' – ')||'non indicato')+'</b>','Dirigente: <b>'+esc([st.dir,st.dirCell].filter(Boolean).join(' – ')||'non indicato')+'</b>',(d.conv||[]).filter(c=>c.avv||c.sel.length).length+' convocazioni nel file'].map(x=>'<div>'+x+'</div>').join('');
+  $('impM').hidden=false}
+function impFile(f,hint,strict){readJson(f,o=>{const u=unpack(o);if(!u.err){openImp(u);return}
+  if(!strict&&!(o&&o.app===APPID)){const l=rosaFrom(o);if(l&&l.length){const r=mergeRosa(l);hint.classList.remove('err');hint.textContent='Importati '+r.add+' giocatori nuovi'+(r.upd?', '+r.upd+' aggiornati':'')+'. Ora aggiungi i numeri dei genitori.';return}}
+  hint.classList.add('err');hint.textContent=o?u.err+'.':'Questo file non è un file dati dell\'app.'})}
+$('impSq').onclick=()=>{const d=impD;if(!d)return;if(D.demo){D=fresh();$('simBar').hidden=true}let add=0,upd=0;const old=D.rosa,nr=[];let mx=old.reduce((a,r)=>Math.max(a,r.id),0);
+  (d.rosa||[]).forEach(g=>{if(!g||!g.nome||nr.some(x=>normN(x.nome)===normN(g.nome)))return;const tel=(g.tel||[]).filter(t=>t&&t.p).slice(0,2).map(t=>({l:t.l||'',p:t.p}));const r=old.find(x=>normN(x.nome)===normN(g.nome));
+    if(r){upd++;nr.push({id:r.id,nome:g.nome,tel})}else{add++;nr.push({id:++mx,nome:g.nome,tel})}});
+  old.forEach(r=>{if(!nr.some(x=>x.id===r.id))D.conv.forEach(c=>{if(c.sel.includes(r.id))c.names[r.id]=c.names[r.id]||r.nome})});D.rosa=nr;
+  /* un telefono bloccato resta bloccato (si sblocca solo con il PIN); un telefono nuovo che riceve il file per l'allenatore diventa dell'allenatore */
+  if(locked()){if(d.pin)D.pinH=d.pin}else if(d.ruolo==='utente'&&!selfFile(d)){D.ruolo='utente';D.wasUser=false;D.pinH=d.pin||''}else if(d.pin&&d.ruolo!=='utente')D.pinH=d.pin;
+  D.set=Object.assign(setDef(),d.set||{});D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);
+  (d.campi||[]).forEach(c=>{const k=normN(c.n+' '+c.l);if(!D.campi.some(x=>normN(x.n+' '+x.l)===k))D.campi.push(c)});
+  save();$('impM').hidden=true;impD=null;render();toast('Importati: '+add+' giocatori nuovi, '+upd+' aggiornati, allenatore e dirigente')};
+$('impAll').onclick=()=>{const d=impD;if(!d)return;if(!impAllArm){impAllArm=true;$('impAll').textContent='Tocca ancora: i dati di questo telefono verranno sostituiti';return}
+  $('simBar').hidden=true;D={v:3,ruolo:'admin',pinH:d.pin||'',set:Object.assign(setDef(),d.set||{}),rosa:d.rosa||[],conv:d.conv||[],campi:d.campi||[],cur:null};D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);
+  const l=D.conv[D.conv.length-1];D.cur=l?l.id:null;save();$('impM').hidden=true;impD=null;render();toast('Dati sostituiti con quelli del file')};
+$('impNo').onclick=()=>{$('impM').hidden=true;impD=null};
+async function sendData(k){const txt=pack(k),name=(k==='utente'?'dati-allenatore-':'copia-completa-')+'real-terme-blu-'+isoD(new Date())+'.txt',h=$('setHint');h.classList.remove('err');$('expM').hidden=true;
+  const r=await giveFile(new Blob([txt],{type:'text/plain'}),name);if(r==='abort')return;
+  if(r==='shared')h.textContent=k==='utente'?'File inviato: l\'allenatore lo salva e tocca «Importa dati»':'Copia completa inviata';
+  else if(r==='saved')h.textContent='File salvato: '+name+'. Mandalo su WhatsApp con la graffetta → Documento'+(k==='utente'?'; l\'allenatore lo salva e tocca «Importa dati».':'.');
+  else{$('expTxt').hidden=false;$('expTxt').value=txt;h.textContent=r==='busy'?FAIL.busy:'Il file non si può salvare qui: il contenuto è qui sotto.'}}
+$('bExp').onclick=()=>{if(locked())return;$('expErr').textContent='';$('expM').hidden=false};
+$('expU').onclick=()=>{if(!D.pinH){$('expErr').textContent='Prima imposta il PIN amministratore in «Ruolo di questo telefono»';return}sendData('utente')};
+$('expA').onclick=()=>sendData('admin');
+$('expNo').onclick=()=>{$('expM').hidden=true};
+$('bImp2').onclick=()=>$('impF2').click();
+$('impF2').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)impFile(f,$('setHint'),true)};
+const pinH=v=>fnv('rtb-pin:'+v);
+$('bPin').onclick=()=>{const v=$('pinNew').value.trim(),h=$('roleHint');if(!/^\d{4,8}$/.test(v)){h.classList.add('err');h.textContent='Il PIN deve avere da 4 a 8 cifre';return}
+  const ch=!!D.pinH;D.pinH=pinH(v);save();$('pinNew').value='';h.classList.remove('err');h.textContent=ch?'PIN cambiato: manda all\'allenatore un nuovo file dati':'PIN salvato. Ricordalo: serve per sbloccare il telefono dell\'allenatore.';renderRole()};
+$('bUnlock').onclick=()=>{const v=$('pinIn').value.trim(),h=$('roleHint');$('pinIn').value='';
+  if(!D.pinH||pinH(v)!==D.pinH){h.classList.add('err');h.textContent='PIN sbagliato';return}
+  D.ruolo='admin';D.wasUser=true;save();h.classList.remove('err');render();$('roleHint').textContent='Modifiche sbloccate. Quando hai finito tocca «Torna in modalità allenatore».'};
+$('bRelock').onclick=()=>{D.ruolo='utente';D.wasUser=false;save();render();toast('Modalità allenatore: modifiche bloccate')};
+let wipeArm=false;
+$('bWipe').onclick=()=>{if(locked())return;if(!wipeArm){wipeArm=true;$('bWipe').textContent='Tocca ancora: cancella rosa, numeri e convocazioni';setTimeout(()=>{wipeArm=false;$('bWipe').textContent='Cancella tutti i dati'},4000);return}
+  wipeArm=false;D=fresh();$('simBar').hidden=true;save();$('bWipe').textContent='Cancella tutti i dati';render();$('setHint').textContent='Dati cancellati'};
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').hidden=false});
+$('bInstall').onclick=()=>{if(instEv){instEv.prompt();instEv=null;$('bInstall').hidden=true}};
+
+/* ---------- avvio ---------- */
+if('serviceWorker' in navigator&&!FRAME){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+document.querySelectorAll('.modal').forEach(md=>md.addEventListener('click',e=>{if(e.target===md)md.hidden=true}));
+$('simBar').hidden=!D.demo;
+$('bDemoOff').onclick=()=>{D=fresh();save();$('simBar').hidden=true;show('rosa');toast('Esempio tolto: ora puoi inserire i tuoi dati')};
+const sp=$('splash');sp.onclick=()=>sp.classList.add('out');setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)},2500);
+show('rosa');
+}
+</script>
+</body>
+</html>

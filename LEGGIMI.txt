@@ -1,0 +1,17 @@
+REAL TERME BLU CONVOCAZIONI - versione installabile
+
+Come metterla online (una volta sola, gratis, meglio dal computer):
+1. Crea un account su github.com.
+2. In alto tocca "+" > "New repository". Nome: convocazioni. Lascia "Public". Tocca "Create repository".
+3. Nella pagina del repository tocca il link "uploading an existing file".
+4. Trascina TUTTI i file di questa cartella (non la cartella) e tocca "Commit changes".
+5. Vai in Settings > Pages. In "Source" scegli "Deploy from a branch", poi Branch "main" e cartella "/ (root)". Tocca "Save".
+6. Dopo 1-2 minuti in alto compare l'indirizzo, tipo: https://TUONOME.github.io/convocazioni/
+
+Come installarla sul telefono (tu e l'allenatore):
+- iPhone: apri l'indirizzo in Safari > Condividi > "Aggiungi alla schermata Home".
+- Android: apri l'indirizzo in Chrome > menu (tre puntini) > "Installa app".
+Dopo la prima apertura funziona anche senza internet.
+
+Per aggiornare l'app: carica di nuovo i file nuovi nello stesso repository (Add file > Upload files).
+Nel repository c'e' solo l'app: rosa, numeri dei genitori e convocazioni restano sui telefoni.
