@@ -853,7 +853,7 @@ function openImp(u){impD=u.d;impAllArm=false;$('impAll').textContent='Sostituisc
 function impFile(f,hint,strict){readJson(f,o=>{hint.classList.remove('err');
   if(o&&o.app===APPID&&o.versione>=3){if(o.tipo==='attivazione'){useActivation(o,hint);return}if(o.tipo==='copia'){askPw(o);return}}
   if(!$('lock').hidden){hint.classList.add('err');hint.textContent='Questo non è un file di attivazione: chiedilo all\'amministratore.';return}
-  if(o&&o.app===APPID&&GATE.on){hint.classList.add('err');hint.textContent='Questo file è della versione precedente e non vale più: chiedi all\'amministratore un file di attivazione.';return}
+  if(o&&o.app===APPID&&GATE.on&&!GATE.admin){hint.classList.add('err');hint.textContent='Questo file è della versione precedente e non vale più: chiedi all\'amministratore un file di attivazione.';return}
   const u=unpack(o);if(!u.err){openImp(u);return}
   if(!strict&&!(o&&o.app===APPID)){const l=rosaFrom(o);if(l&&l.length){const r=mergeRosa(l);hint.classList.remove('err');hint.textContent='Importati '+r.add+' giocatori nuovi'+(r.upd?', '+r.upd+' aggiornati':'')+'. Ora aggiungi i numeri dei genitori.';return}}
   hint.classList.add('err');hint.textContent=o?u.err+'.':'Questo file non è un file dati dell\'app.'})}
@@ -913,7 +913,9 @@ function askPw(o){pwO=o;$('pwIn').value='';$('pwErr').textContent='';$('pwM').hi
 $('pwNo').onclick=()=>{$('pwM').hidden=true;pwO=null};
 $('pwOk').onclick=async()=>{if(!pwO)return;if(!CS){$('pwErr').textContent='Questo browser non può aprire file cifrati';return}$('pwErr').textContent='Apro la copia…';let p;
   try{p=await unseal(pwO,$('pwIn').value)}catch(e){$('pwErr').textContent='Password sbagliata';return}
-  const d=p.dati||{};D=Object.assign({},d,{v:3,demo:false});D.set=Object.assign(setDef(),d.set||{});D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);D.rosa=d.rosa||[];D.conv=d.conv||[];D.campi=d.campi||[];
+  const d=p.dati||{},myAdm=D.adm,myReg=D.reg||[];D=Object.assign({},d,{v:3,demo:false});
+  /* la chiave di questo telefono resta: il ripristino porta i dati, non toglie la chiave appena creata */
+  if(myAdm)D.adm=myAdm;D.reg=myReg.concat((d.reg||[]).filter(x=>!myReg.some(y=>y.code===x.code&&y.t===x.t)));D.set=Object.assign(setDef(),d.set||{});D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);D.rosa=d.rosa||[];D.conv=d.conv||[];D.campi=d.campi||[];
   if(!D.conv.some(c=>c.id===D.cur)){const l=D.conv[D.conv.length-1];D.cur=l?l.id:null}
   save();$('pwM').hidden=true;$('simBar').hidden=true;pwO=null;await checkGate();render();toast('Copia completa ripristinata')};
 function renderProt(){const L=locked();$('devCode').textContent=fmtCode(DEV.code);$('boxProt').hidden=L;if(L)return;const a=D.adm;
