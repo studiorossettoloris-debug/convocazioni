@@ -270,12 +270,20 @@ pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace
   <div class="box" id="boxRole">
     <h3>Ruolo di questo telefono</h3>
     <p class="small" id="roleTxt" style="margin-top:0"></p>
+    <div class="small" style="margin:0 0 10px">Codice di questo telefono: <b class="devc" id="devCode"></b> <button class="btn sm" id="bDevCopy" type="button" style="display:inline-flex;margin-left:6px">Copia</button></div>
     <div id="roleAdm"><label class="f" for="pinNew" id="pinNewL" style="margin-top:0">PIN amministratore (da 4 a 8 cifre)</label>
       <div class="row2"><input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"><button class="btn" id="bPin" type="button">Salva PIN</button></div></div>
     <div id="roleUsr"><label class="f" for="pinIn" style="margin-top:0">PIN dell'amministratore</label>
       <div class="row2"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn" id="bUnlock" type="button">Sblocca modifiche</button></div></div>
     <button class="btn full" id="bRelock" type="button" style="margin-top:8px" hidden>Torna in modalità allenatore</button>
     <div class="hint" id="roleHint"></div>
+  </div>
+  <div class="box" id="boxProt">
+    <h3>Protezione dell'app</h3>
+    <p class="small" id="protTxt" style="margin-top:0"></p>
+    <button class="pri full" id="bKey" type="button">Crea la chiave amministratore</button>
+    <div id="keyBox" hidden><label class="f" for="keyTxt" style="margin-top:0">Chiave pubblica (va nel file chiave.txt su GitHub)</label><textarea id="keyTxt" readonly rows="3" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:70px"></textarea><button class="btn full" id="bKeyCopy" type="button" style="margin-top:6px">Copia la chiave pubblica</button></div>
+    <div id="regBox" hidden><div class="small" style="font-weight:600;color:var(--ink);margin:14px 0 4px" id="regT"></div><div class="log" id="regL"></div></div>
   </div>
   <div class="box lk" id="boxAll">
     <h3>Allenatore e dirigente</h3>
@@ -311,12 +319,12 @@ pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace
     <input id="sCm" data-s="casa.m" placeholder="Link Google Maps (facoltativo)" style="margin-top:6px">
   </div>
   <div class="box">
-    <h3>Condividi i dati con un altro telefono</h3>
+    <h3>Attiva un telefono e copie</h3>
     <p class="small" style="margin-top:0" id="shTxt">«Crea e invia file dati» prepara il file da mandare su WhatsApp all'allenatore (rosa con i numeri dei genitori, allenatore, dirigente e impostazioni) oppure una copia completa per te. Sull'altro telefono si salva il file e si tocca «Importa dati».</p>
-    <button class="pri full" id="bExp">Crea e invia file dati</button>
+    <button class="pri full" id="bExp">Attiva un telefono o crea una copia</button>
     <button class="btn full" id="bImp2" style="margin-top:8px">Importa dati</button>
     <input type="file" id="impF2" hidden>
-    <p class="small">Il file contiene i numeri dei genitori: mandalo solo a chi segue la squadra. «Importa dati» accetta solo i file creati da questa app e scarta quelli modificati.</p>
+    <p class="small">I file sono cifrati: il file di attivazione si apre solo sul telefono a cui è destinato, la copia completa solo con la tua password. «Importa dati» accetta solo i file creati da questa app.</p>
     <textarea id="expTxt" rows="5" hidden readonly style="margin-top:8px"></textarea>
     <h3 style="margin-top:18px">Installazione</h3>
     <p class="small">Per installarla: iPhone, apri questo indirizzo in Safari e tocca Condividi → Aggiungi alla schermata Home. Android, aprilo in Chrome e tocca il menu ⋮ → Installa app. Dopo la prima apertura funziona anche senza internet. Per darla all'allenatore mandagli l'indirizzo della pagina e poi il «File per l'allenatore».</p>
@@ -324,15 +332,27 @@ pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace
     <button class="btn warn full" id="bWipe" style="margin-top:8px">Cancella tutti i dati</button>
     <div class="hint" id="setHint"></div>
   </div>
-  <p class="ver">Real Terme Blu Convocazioni · versione 2.0 installabile<br>I dati, compresi i numeri dei genitori, restano salvati solo su questo telefono: per passarli a un altro usa «Crea e invia file dati».</p>
+  <p class="ver">Real Terme Blu Convocazioni · versione 2.1 installabile<br>I dati, compresi i numeri dei genitori, restano salvati solo su questo telefono: per passarli a un altro usa «Crea e invia file dati».</p>
 </section>
 </main>
 
 <style>
-.modal{position:fixed;inset:0;z-index:60;background:rgba(8,16,34,.66);display:flex;align-items:flex-end;justify-content:center}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(8,16,34,.66);display:flex;align-items:flex-end;justify-content:center}
 .mc{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:92vh;overflow:auto}
 .mc .row2{margin-top:4px}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:#10203f;color:#fff;font-size:14px;padding:10px 16px;border-radius:22px;max-width:90vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:#10203f;color:#fff;font-size:14px;padding:10px 16px;border-radius:22px;max-width:90vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+</style>
+<style>
+#lock{position:fixed;inset:0;z-index:85;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.lk-in{max-width:440px;margin:0 auto;text-align:center}
+.lk-logo{width:92px;height:92px;border-radius:50%}
+.lk-in h2{margin:10px 0 6px}
+.lk-code{margin:16px 0 10px;padding:14px;border:2px solid var(--blue);border-radius:14px;background:var(--pale)}
+.lk-code small{display:block;font-size:13px;color:var(--mut)}
+.lk-code b{display:block;font:700 25px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:var(--ink);margin-top:4px;user-select:all;-webkit-user-select:all}
+.lk-in ol{text-align:left;font-size:14px;color:var(--mut);padding-left:22px;margin:14px 0}
+.lk-adm{margin-top:16px;background:none;border:0;color:var(--blue);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.devc{font:700 16px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--ink);user-select:all;-webkit-user-select:all}
 </style>
 <div class="modal" id="pmM" hidden role="dialog" aria-modal="true" aria-labelledby="pmT"><div class="mc">
   <h3 id="pmT">Giocatore</h3>
@@ -344,13 +364,18 @@ pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace
   <button class="btn warn full" id="pmDel" style="margin-top:8px">Togli dalla rosa</button>
 </div></div>
 <div class="modal" id="expM" hidden role="dialog" aria-modal="true" aria-labelledby="expT"><div class="mc">
-  <h3 id="expT">Crea file dati</h3>
-  <button class="pri full" id="expU">File per l'allenatore</button>
-  <p class="small" style="margin:6px 0 0">Rosa con i numeri dei genitori, allenatore, dirigente e impostazioni. Sul suo telefono rosa e impostazioni restano bloccate: può preparare e inviare le convocazioni.</p>
-  <button class="btn full" id="expA" style="margin-top:14px">Copia completa per te</button>
-  <p class="small" style="margin:6px 0 0">Tutto, comprese le convocazioni e il ruolo di amministratore: per un altro telefono tuo o come copia di sicurezza. Non mandarla all'allenatore.</p>
+  <h3 id="expT">Attiva un telefono</h3>
+  <p class="small" style="margin-top:0">Scrivi il nome e incolla il codice che ti ha mandato: lui lo trova nella schermata «App riservata» o in Impostazioni.</p>
+  <label class="f" for="actN">Nome</label><input id="actN" placeholder="Mario Rossi – allenatore" autocomplete="off">
+  <label class="f" for="actC">Codice del telefono</label><input id="actC" placeholder="ABCD-EFGH-JKMN" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button class="pri full" id="expU" type="button" style="margin-top:10px">Crea il file di attivazione</button>
+  <p class="small" style="margin:6px 0 0">Il file è cifrato e firmato: si apre solo sul telefono con quel codice e contiene rosa, numeri e impostazioni.</p>
+  <h3 style="margin-top:20px">Copia completa per te</h3>
+  <label class="f" for="cpPw" style="margin-top:0">Password della copia (almeno 8 caratteri)</label><input id="cpPw" type="password" autocomplete="new-password">
+  <button class="btn full" id="expA" type="button" style="margin-top:8px">Crea la copia cifrata</button>
+  <p class="small" style="margin:6px 0 0">Contiene tutto, anche la chiave amministratore. Annota la password: senza non si riapre. Non mandarla all'allenatore.</p>
   <div class="hint err" id="expErr"></div>
-  <button class="btn full" id="expNo" style="margin-top:8px">Annulla</button>
+  <button class="btn full" id="expNo" type="button" style="margin-top:8px">Annulla</button>
 </div></div>
 <div class="modal" id="impM" hidden role="dialog" aria-modal="true" aria-labelledby="impT"><div class="mc">
   <h3 id="impT">Dati da importare</h3>
@@ -374,6 +399,24 @@ pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace
   <button class="pri full" id="simNo" style="margin-top:10px">Chiudi</button>
 </div></div>
 <div class="toast" id="toast" hidden></div>
+<div id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lkT"><div class="lk-in">
+  <img class="lk-logo" src="logo-rt.jpg" alt="">
+  <h2 id="lkT">App riservata</h2>
+  <p class="small" style="font-size:15px;margin:0">Real Terme Blu · Pulcini. Si usa solo sui telefoni attivati dall'amministratore.</p>
+  <div class="lk-code"><small>Codice di questo telefono</small><b id="lkCode"></b></div>
+  <div class="row2"><button class="btn" id="lkCopy" type="button">Copia il codice</button><a class="wa" id="lkWa" target="_blank" rel="noopener">Manda su WhatsApp</a></div>
+  <ol><li>Manda questo codice all'amministratore.</li><li>Lui ti rimanda su WhatsApp un file di attivazione: salvalo sul telefono.</li><li>Tocca il tasto qui sotto e scegli quel file.</li></ol>
+  <button class="pri full" id="lkImp" type="button">Importa il file di attivazione</button>
+  <input type="file" id="lkF" hidden>
+  <div class="hint" id="lkHint"></div>
+  <button class="lk-adm" id="lkAdm" type="button">Sono l'amministratore: ripristina la mia copia completa</button>
+</div></div>
+<div class="modal" id="pwM" hidden role="dialog" aria-modal="true" aria-labelledby="pwT"><div class="mc">
+  <h3 id="pwT">Copia completa cifrata</h3>
+  <label class="f" for="pwIn" style="margin-top:0">Password della copia</label><input id="pwIn" type="password" autocomplete="current-password">
+  <div class="hint err" id="pwErr"></div>
+  <div class="row2" style="margin-top:6px"><button class="pri" id="pwOk" type="button">Apri la copia</button><button class="btn" id="pwNo" type="button">Annulla</button></div>
+</div></div>
 
 <script>
 {
@@ -425,6 +468,8 @@ function demo(){
   [c1,c2].forEach(c=>c.log=[{t:c.okAt,x:'Lista convocati confermata (12)'},{t:c.okAt+6e5,x:'Prospetto inviato al gruppo genitori'}]);
   return {v:1,demo:true,set:S,rosa,conv:[c1,c2,c3],campi:[{n:'Stadio comunale',i:'Via Roma 10',l:'Borgo di Esempio',m:''}],cur:c3.id}}
 const fresh=()=>({v:3,set:setDef(),rosa:[],conv:[],campi:[],cur:null});
+/* chiave amministratore, registro e attivazione restano anche quando si cambiano i dati */
+const keepSec=n=>{if(typeof D!=='undefined'&&D){if(D.adm)n.adm=D.adm;if(D.reg)n.reg=D.reg;if(D.act)n.act=D.act}return n};
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.rosa)&&v.set)return v}catch(e){}return fresh()}
 let D=load();
 D.set=Object.assign(setDef(),D.set);D.set.casa=Object.assign({n:'',i:'',l:'',m:''},D.set.casa);D.campi=D.campi||[];D.conv=D.conv||[];
@@ -503,7 +548,7 @@ function renderRosa(){renderStaff();const r=sortR(),L=locked();$('rosaN').textCo
   $('rosaList').classList.toggle('roster',r.length>0);
   $('rosaList').innerHTML=r.length?r.map((p,i)=>{const pp=parts(p.nome),n=telsOf(p.id).length;return `<div class="pl"><button class="pb" data-pid="${p.id}"><span class="pn">${i+1}</span><span class="pm"><b>${esc(pp[0])}</b> ${esc(pp[1])}${n?'':'<small>nessun numero</small>'}</span></button><button class="wab${n?'':' off'}" data-tel="${p.id}" aria-label="${n?'Numeri WhatsApp di ':'Nessun numero WhatsApp per '}${esc(p.nome)}">${ICON}</button></div>`}).join('')
     :L?'<div class="empty">La rosa è vuota.<br>Importa il file dati che ti ha mandato l\'amministratore.<button class="pri" id="bRosaImp">Importa dati</button></div>':'<div class="empty">La rosa è vuota.<br>Importa i giocatori dall\'app Gestione incontri, incolla l\'elenco qui sotto oppure importa il file dati ricevuto.<button class="btn" id="bDemo" style="margin:12px auto 0">Prova prima con dati di esempio</button></div>';
-  if($('bDemo'))$('bDemo').onclick=()=>{D=demo();D=Object.assign(D,{v:3});save();$('simBar').hidden=false;show('rosa')};
+  if($('bDemo'))$('bDemo').onclick=()=>{D=keepSec(demo());D=Object.assign(D,{v:3});save();$('simBar').hidden=false;show('rosa')};
   if($('bRosaImp'))$('bRosaImp').onclick=()=>$('impF2').click();
   if(!r.length)$('impBox').open=true}
 let pmId=null,pmDelArm=false;
@@ -535,7 +580,7 @@ $('pmDel').onclick=()=>{const r=rById(pmId);if(!r)return;const m=M(),inC=m.sel.i
   D.conv.forEach(c=>{if(c.sel.includes(r.id))c.names[r.id]=c.names[r.id]||r.nome});
   if(inC){m.sel=m.sel.filter(x=>x!==r.id);if(m.okAt){m.okAt=0}}
   D.rosa=D.rosa.filter(x=>x!==r);save();$('pmM').hidden=true;render();toast(r.nome+' tolto dalla rosa')};
-function mergeRosa(list){if(D.demo){D=fresh();$('simBar').hidden=true}let add=0,upd=0;list.forEach(g=>{const nome=titleC(String(g.nome||'').trim().replace(/\s+/g,' '));if(!nome)return;
+function mergeRosa(list){if(D.demo){D=keepSec(fresh());$('simBar').hidden=true}let add=0,upd=0;list.forEach(g=>{const nome=titleC(String(g.nome||'').trim().replace(/\s+/g,' '));if(!nome)return;
     const tel=(g.tel||[]).filter(t=>t&&t.p);let r=D.rosa.find(x=>normN(x.nome)===normN(nome));
     if(!r){D.rosa.push({id:newId(),nome,tel});add++}else if(tel.length){const have=(r.tel||[]).map(t=>phone(t.p,D.set.pref));r.tel=(r.tel||[]).concat(tel.filter(t=>!have.includes(phone(t.p,D.set.pref)))).slice(0,2);upd++}});
   save();render();return {add,upd}}
@@ -773,12 +818,12 @@ const getS=k=>k.split('.').reduce((o,x)=>o[x],D.set);
 const putS=(k,v)=>{const p=k.split('.');let o=D.set;while(p.length>1)o=o[p.shift()];o[p[0]]=v};
 function renderRole(){const L=locked();$('roleAdm').hidden=L;$('roleUsr').hidden=!L;$('bRelock').hidden=L||!D.wasUser;
   $('roleTxt').textContent=L?'Allenatore: prepari partite e convocazioni e le invii. Rosa, numeri, allenatore, dirigente e impostazioni li gestisce l\'amministratore.'
-    :D.pinH?'Amministratore: puoi modificare tutto. Per l\'allenatore crea il «File per l\'allenatore» qui sotto: sul suo telefono le modifiche restano bloccate.'
+    :D.pinH?'Amministratore: puoi modificare tutto. Per l\'allenatore usa «Attiva un telefono» qui sotto: sul suo telefono le modifiche restano bloccate.'
     :'Amministratore: puoi modificare tutto. Imposta un PIN: serve per sbloccare le modifiche sul telefono dell\'allenatore.';
   $('pinNewL').textContent=D.pinH?'Cambia PIN amministratore (da 4 a 8 cifre)':'PIN amministratore (da 4 a 8 cifre)';
   document.querySelectorAll('.lk').forEach(b=>{b.classList.toggle('locked',L);let n=b.querySelector('.lkn');if(L&&!n){n=document.createElement('p');n.className='lkn';n.textContent='Bloccato: lo gestisce l\'amministratore';b.insertBefore(n,b.children[1])}if(n)n.hidden=!L;
     b.querySelectorAll('input,textarea,button,select').forEach(el=>el.disabled=L)});
-  $('bExp').hidden=L;$('bWipe').disabled=L;$('shTxt').textContent=L?'Quando l\'amministratore ti manda un file dati aggiornato, salvalo e tocca «Importa dati»: rosa e impostazioni si aggiornano, le tue convocazioni restano.':'«Crea e invia file dati» prepara il file da mandare su WhatsApp all\'allenatore (rosa con i numeri dei genitori, allenatore, dirigente e impostazioni) oppure una copia completa per te. Sull\'altro telefono si salva il file e si tocca «Importa dati».'}
+  $('bExp').hidden=L;$('bWipe').disabled=L;$('shTxt').textContent=L?'Quando l\'amministratore ti manda un nuovo file di attivazione, salvalo e tocca «Importa dati»: rosa e impostazioni si aggiornano, le tue convocazioni restano.':'«Attiva un telefono» crea il file cifrato per l\'allenatore: si apre solo sul telefono con il codice che ti ha mandato. «Copia completa» salva tutto per te, protetto da una password.';renderProt()}
 function renderSet(){document.querySelectorAll('[data-s]').forEach(i=>i.value=getS(i.dataset.s)||'');renderDest();
   document.querySelectorAll('[data-modo]').forEach(b=>b.classList.toggle('act',b.dataset.modo===D.set.modo));$('setHint').textContent='';$('expTxt').hidden=true;$('roleHint').textContent='';$('pinNew').value='';$('pinIn').value='';renderRole()}
 function renderDest(){const s=D.set;if(!s.dest.length)s.dest.push({n:'',p:''});
@@ -791,7 +836,6 @@ $('modoSeg').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b||locked()
 /* file dati: si crea qui e si importa su un altro telefono; il codice di controllo scarta i file non creati dall'app o modificati */
 const APPID='real-terme-convocazioni';
 const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
-function pack(k){const dati={ruolo:k==='utente'?'utente':'admin',pin:D.pinH||'',set:D.set,rosa:D.rosa,conv:k==='utente'?[]:D.conv,campi:D.campi};return JSON.stringify({app:APPID,tipo:k==='utente'?'allenatore':'completo',versione:2,creato:new Date().toISOString(),da:D.set.all.trim(),dati,check:fnv(JSON.stringify(dati))})}
 function unpack(o){if(!o||o.app!==APPID)return {err:'Questo file non è stato creato dall\'app Real Terme Blu Convocazioni'};
   if(o.versione>=2){if(!o.dati||!Array.isArray(o.dati.rosa)||fnv(JSON.stringify(o.dati))!==o.check)return {err:'Il file è stato modificato o è danneggiato: fattelo rimandare'};return {d:o.dati,creato:o.creato,da:o.da}}
   if(Array.isArray(o.rosa))return {d:{set:o.set,rosa:o.rosa,conv:o.conv||[],campi:o.campi||[]},creato:o.esportato,da:''};
@@ -806,31 +850,114 @@ function openImp(u){impD=u.d;impAllArm=false;$('impAll').textContent='Sostituisc
   $('impS').textContent='File creato'+(cr&&!isNaN(cr)?' il '+pad(cr.getDate())+'/'+pad(cr.getMonth()+1)+'/'+cr.getFullYear()+' alle '+hm(cr):'')+(u.da?' da '+u.da:'')+'.';
   $('impL').innerHTML=['<b>'+R.length+'</b> giocatori, '+withN+' con numero WhatsApp','Allenatore: <b>'+esc([st.all,st.allCell].filter(Boolean).join(' – ')||'non indicato')+'</b>','Dirigente: <b>'+esc([st.dir,st.dirCell].filter(Boolean).join(' – ')||'non indicato')+'</b>',(d.conv||[]).filter(c=>c.avv||c.sel.length).length+' convocazioni nel file'].map(x=>'<div>'+x+'</div>').join('');
   $('impM').hidden=false}
-function impFile(f,hint,strict){readJson(f,o=>{const u=unpack(o);if(!u.err){openImp(u);return}
+function impFile(f,hint,strict){readJson(f,o=>{hint.classList.remove('err');
+  if(o&&o.app===APPID&&o.versione>=3){if(o.tipo==='attivazione'){useActivation(o,hint);return}if(o.tipo==='copia'){askPw(o);return}}
+  if(!$('lock').hidden){hint.classList.add('err');hint.textContent='Questo non è un file di attivazione: chiedilo all\'amministratore.';return}
+  if(o&&o.app===APPID&&GATE.on){hint.classList.add('err');hint.textContent='Questo file è della versione precedente e non vale più: chiedi all\'amministratore un file di attivazione.';return}
+  const u=unpack(o);if(!u.err){openImp(u);return}
   if(!strict&&!(o&&o.app===APPID)){const l=rosaFrom(o);if(l&&l.length){const r=mergeRosa(l);hint.classList.remove('err');hint.textContent='Importati '+r.add+' giocatori nuovi'+(r.upd?', '+r.upd+' aggiornati':'')+'. Ora aggiungi i numeri dei genitori.';return}}
   hint.classList.add('err');hint.textContent=o?u.err+'.':'Questo file non è un file dati dell\'app.'})}
-$('impSq').onclick=()=>{const d=impD;if(!d)return;if(D.demo){D=fresh();$('simBar').hidden=true}let add=0,upd=0;const old=D.rosa,nr=[];let mx=old.reduce((a,r)=>Math.max(a,r.id),0);
+function applySquad(d,act){if(D.demo){D=keepSec(fresh());$('simBar').hidden=true}let add=0,upd=0;const old=D.rosa,nr=[];let mx=old.reduce((a,r)=>Math.max(a,r.id),0);
   (d.rosa||[]).forEach(g=>{if(!g||!g.nome||nr.some(x=>normN(x.nome)===normN(g.nome)))return;const tel=(g.tel||[]).filter(t=>t&&t.p).slice(0,2).map(t=>({l:t.l||'',p:t.p}));const r=old.find(x=>normN(x.nome)===normN(g.nome));
     if(r){upd++;nr.push({id:r.id,nome:g.nome,tel})}else{add++;nr.push({id:++mx,nome:g.nome,tel})}});
   old.forEach(r=>{if(!nr.some(x=>x.id===r.id))D.conv.forEach(c=>{if(c.sel.includes(r.id))c.names[r.id]=c.names[r.id]||r.nome})});D.rosa=nr;
-  /* un telefono bloccato resta bloccato (si sblocca solo con il PIN); un telefono nuovo che riceve il file per l'allenatore diventa dell'allenatore */
-  if(locked()){if(d.pin)D.pinH=d.pin}else if(d.ruolo==='utente'&&!selfFile(d)){D.ruolo='utente';D.wasUser=false;D.pinH=d.pin||''}else if(d.pin&&d.ruolo!=='utente')D.pinH=d.pin;
+  /* file di attivazione: il telefono diventa dell'allenatore (tranne quello dell'amministratore). File vecchi: regole di prima */
+  if(act){if(!D.adm){D.ruolo='utente';D.wasUser=false;D.pinH=d.pin||''}}
+  else if(locked()){if(d.pin)D.pinH=d.pin}else if(d.ruolo==='utente'&&!selfFile(d)){D.ruolo='utente';D.wasUser=false;D.pinH=d.pin||''}else if(d.pin&&d.ruolo!=='utente')D.pinH=d.pin;
   D.set=Object.assign(setDef(),d.set||{});D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);
-  (d.campi||[]).forEach(c=>{const k=normN(c.n+' '+c.l);if(!D.campi.some(x=>normN(x.n+' '+x.l)===k))D.campi.push(c)});
-  save();$('impM').hidden=true;impD=null;render();toast('Importati: '+add+' giocatori nuovi, '+upd+' aggiornati, allenatore e dirigente')};
+  (d.campi||[]).forEach(c=>{const k=normN(c.n+' '+c.l);if(!D.campi.some(x=>normN(x.n+' '+x.l)===k))D.campi.push(c)});return {add,upd}}
+$('impSq').onclick=()=>{const d=impD;if(!d)return;const r=applySquad(d,false);
+  save();$('impM').hidden=true;impD=null;render();toast('Importati: '+r.add+' giocatori nuovi, '+r.upd+' aggiornati, allenatore e dirigente')};
 $('impAll').onclick=()=>{const d=impD;if(!d)return;if(!impAllArm){impAllArm=true;$('impAll').textContent='Tocca ancora: i dati di questo telefono verranno sostituiti';return}
-  $('simBar').hidden=true;D={v:3,ruolo:'admin',pinH:d.pin||'',set:Object.assign(setDef(),d.set||{}),rosa:d.rosa||[],conv:d.conv||[],campi:d.campi||[],cur:null};D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);
+  $('simBar').hidden=true;D=keepSec({v:3,ruolo:'admin',pinH:d.pin||'',set:Object.assign(setDef(),d.set||{}),rosa:d.rosa||[],conv:d.conv||[],campi:d.campi||[],cur:null});D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);
   const l=D.conv[D.conv.length-1];D.cur=l?l.id:null;save();$('impM').hidden=true;impD=null;render();toast('Dati sostituiti con quelli del file')};
 $('impNo').onclick=()=>{$('impM').hidden=true;impD=null};
-async function sendData(k){const txt=pack(k),name=(k==='utente'?'dati-allenatore-':'copia-completa-')+'real-terme-blu-'+isoD(new Date())+'.txt',h=$('setHint');h.classList.remove('err');$('expM').hidden=true;
-  const r=await giveFile(new Blob([txt],{type:'text/plain'}),name);if(r==='abort')return;
-  if(r==='shared')h.textContent=k==='utente'?'File inviato: l\'allenatore lo salva e tocca «Importa dati»':'Copia completa inviata';
-  else if(r==='saved')h.textContent='File salvato: '+name+'. Mandalo su WhatsApp con la graffetta → Documento'+(k==='utente'?'; l\'allenatore lo salva e tocca «Importa dati».':'.');
-  else{$('expTxt').hidden=false;$('expTxt').value=txt;h.textContent=r==='busy'?FAIL.busy:'Il file non si può salvare qui: il contenuto è qui sotto.'}}
-$('bExp').onclick=()=>{if(locked())return;$('expErr').textContent='';$('expM').hidden=false};
-$('expU').onclick=()=>{if(!D.pinH){$('expErr').textContent='Prima imposta il PIN amministratore in «Ruolo di questo telefono»';return}sendData('utente')};
-$('expA').onclick=()=>sendData('admin');
-$('expNo').onclick=()=>{$('expM').hidden=true};
+/* ---------- protezione: codice del telefono, chiave amministratore, file cifrati ---------- */
+const CS=window.isSecureContext&&window.crypto&&crypto.subtle?crypto.subtle:null,TE=new TextEncoder(),TD=new TextDecoder();
+const b64e=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=x=>{x=String(x||'').replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const t=atob(x),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u};
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const normCode=x=>String(x||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
+const fmtCode=c=>String(c).replace(/(.{4})(?=.)/g,'$1-');
+/* codice del telefono: 12 caratteri casuali creati alla prima apertura, conservati a parte dai dati */
+const DEV=(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('rtc-dev')||'null')}catch(e){}
+  if(!d||!/^[0-9A-Z]{12}$/.test(d.code||'')){const r=new Uint8Array(12);(window.crypto||{getRandomValues:a=>a.map(()=>Math.random()*256)}).getRandomValues(r);d={code:Array.from(r,x=>B32[x&31]).join(''),t:Date.now()};try{localStorage.setItem('rtc-dev',JSON.stringify(d))}catch(e){}}return d})();
+async function pbk(secret,salt){const base=await CS.importKey('raw',TE.encode(secret),'PBKDF2',false,['deriveKey']);return CS.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(obj,secret,tipo){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await pbk(secret,salt);
+  const ct=await CS.encrypt({name:'AES-GCM',iv},k,TE.encode(JSON.stringify(obj)));return JSON.stringify({app:APPID,tipo,versione:3,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)})}
+async function unseal(o,secret){const k=await pbk(secret,b64d(o.salt));return JSON.parse(TD.decode(await CS.decrypt({name:'AES-GCM',iv:b64d(o.iv)},k,b64d(o.ct))))}
+const actMsg=(code,nome,em)=>'RTB1|'+code+'|'+nome+'|'+em;
+async function sigOk(pub,sig,msg){try{const k=await CS.importKey('raw',b64d(pub),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return await CS.verify({name:'ECDSA',hash:'SHA-256'},k,b64d(sig),TE.encode(msg))}catch(e){return false}}
+async function signMsg(msg){const k=await CS.importKey('jwk',D.adm.priv,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);return b64e(await CS.sign({name:'ECDSA',hash:'SHA-256'},k,TE.encode(msg)))}
+/* blocco: attivo quando su GitHub c'è chiave.txt; libero sul telefono con la chiave e su quelli con un'attivazione firmata per il loro codice */
+const GATE={on:false,ok:true,admin:false,key:''};
+async function checkGate(){let key='';
+  if(!FRAME&&CS){try{const r=await fetch('chiave.txt',{cache:'no-cache'});if(r.ok){key=(await r.text()).trim();try{localStorage.setItem('rtc-key',key)}catch(e){}}else{try{localStorage.removeItem('rtc-key')}catch(e){}}}
+    catch(e){try{key=localStorage.getItem('rtc-key')||''}catch(x){}}}
+  GATE.key=/^[A-Za-z0-9_-]{80,100}$/.test(key)?key:'';GATE.on=!!GATE.key;GATE.admin=!!(D.adm&&D.adm.pub===GATE.key);
+  GATE.ok=!GATE.on||GATE.admin||(!!D.act&&D.act.code===DEV.code&&await sigOk(GATE.key,D.act.sig,actMsg(D.act.code,D.act.nome,D.act.emesso)));
+  $('lkCode').textContent=fmtCode(DEV.code);$('lock').hidden=GATE.ok;if(view==='set')renderRole()}
+const copyTxt=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copiato'),()=>toast('Copia non riuscita: tieni premuto sul testo e copialo'))}catch(e){toast('Copia non riuscita: tieni premuto sul testo e copialo')}};
+$('lkWa').innerHTML=ICON+'<span>Manda su WhatsApp</span>';$('lkWa').href=waAny('Ciao! Questo è il codice del mio telefono per attivare l\'app Convocazioni Real Terme Blu: '+fmtCode(DEV.code));
+$('lkCopy').onclick=()=>copyTxt(fmtCode(DEV.code));$('bDevCopy').onclick=()=>copyTxt(fmtCode(DEV.code));
+$('lkImp').onclick=()=>$('lkF').click();$('lkAdm').onclick=()=>$('lkF').click();
+$('lkF').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)impFile(f,$('lkHint'),true)};
+async function useActivation(o,h){if(!CS){h.classList.add('err');h.textContent='Questo browser non può aprire file cifrati: usa l\'app installata dal link';return}
+  h.textContent='Apro il file…';let p;
+  try{p=await unseal(o,DEV.code)}catch(e){h.classList.add('err');h.textContent='Questo file è per un altro telefono: chiedi all\'amministratore un file fatto con il codice '+fmtCode(DEV.code)+'.';return}
+  if(p.code!==DEV.code||!await sigOk(GATE.on?GATE.key:p.pub,p.sig,actMsg(p.code,p.nome,p.emesso))){h.classList.add('err');h.textContent='File non firmato dall\'amministratore di questa app.';return}
+  const r=applySquad(p.dati||{},true);D.act={code:p.code,nome:p.nome,emesso:p.emesso,sig:p.sig};save();h.textContent='';
+  await checkGate();render();toast('App attivata su questo telefono: '+r.add+' giocatori nuovi, '+r.upd+' aggiornati')}
+let pwO=null;
+function askPw(o){pwO=o;$('pwIn').value='';$('pwErr').textContent='';$('pwM').hidden=false;setTimeout(()=>$('pwIn').focus(),60)}
+$('pwNo').onclick=()=>{$('pwM').hidden=true;pwO=null};
+$('pwOk').onclick=async()=>{if(!pwO)return;if(!CS){$('pwErr').textContent='Questo browser non può aprire file cifrati';return}$('pwErr').textContent='Apro la copia…';let p;
+  try{p=await unseal(pwO,$('pwIn').value)}catch(e){$('pwErr').textContent='Password sbagliata';return}
+  const d=p.dati||{};D=Object.assign({},d,{v:3,demo:false});D.set=Object.assign(setDef(),d.set||{});D.set.casa=Object.assign({n:'',i:'',l:'',m:''},(d.set||{}).casa);D.rosa=d.rosa||[];D.conv=d.conv||[];D.campi=d.campi||[];
+  if(!D.conv.some(c=>c.id===D.cur)){const l=D.conv[D.conv.length-1];D.cur=l?l.id:null}
+  save();$('pwM').hidden=true;$('simBar').hidden=true;pwO=null;await checkGate();render();toast('Copia completa ripristinata')};
+function renderProt(){const L=locked();$('devCode').textContent=fmtCode(DEV.code);$('boxProt').hidden=L;if(L)return;const a=D.adm;
+  $('bKey').hidden=!!a||!CS;$('keyBox').hidden=!a;if(a)$('keyTxt').value=a.pub;
+  $('protTxt').textContent=!CS?'La protezione funziona nell\'app installata dal link GitHub.'
+    :!a?'Il blocco non è attivo: chiunque abbia il link può usare l\'app. Crea la chiave amministratore: dopo l\'app funzionerà solo su questo telefono e su quelli che attivi tu.'
+    :GATE.on&&GATE.admin?'Blocco attivo ✓ L\'app si usa solo su questo telefono e su quelli che attivi tu con «Attiva un telefono». Fai una copia completa con password e conservala: contiene la chiave.'
+    :GATE.on?'Attenzione: la chiave pubblicata su GitHub è diversa da quella di questo telefono, quindi da qui non puoi attivare telefoni.'
+    :'Chiave creata il '+dhm(a.t)+'. Ultimo passo: su GitHub, nel repository convocazioni, tocca «Add file» → «Create new file», chiama il file chiave.txt, incolla la chiave qui sotto e premi «Commit changes». Dopo qualche minuto il blocco si attiva.';
+  const R=D.reg||[];$('regBox').hidden=!R.length;$('regT').textContent='Telefoni attivati: '+R.length;
+  $('regL').innerHTML=R.slice().reverse().map(x=>`<div><span>${dhm(x.t)}</span>${esc(x.nome)} · ${fmtCode(x.code)}</div>`).join('')}
+$('bKey').onclick=async()=>{if(!CS||D.adm)return;try{const kp=await CS.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  D.adm={priv:await CS.exportKey('jwk',kp.privateKey),pub:b64e(await CS.exportKey('raw',kp.publicKey)),t:Date.now()};save();renderRole();toast('Chiave creata. Ora fai anche una copia completa con password')}catch(e){toast('Non riesco a creare la chiave su questo browser')}};
+$('bKeyCopy').onclick=()=>copyTxt(D.adm?D.adm.pub:'');
+/* file da preparare e poi inviare con un secondo tocco (il telefono permette di condividere solo subito dopo un tocco) */
+let prep=null;
+function expReset(){prep=null;$('expU').textContent='Crea il file di attivazione';$('expA').textContent='Crea la copia cifrata';$('expErr').textContent=''}
+['actN','actC','cpPw'].forEach(k=>$(k).addEventListener('input',expReset));
+$('bExp').onclick=()=>{if(locked())return;expReset();$('actN').value='';$('actC').value='';$('cpPw').value='';$('expM').hidden=false};
+$('expNo').onclick=()=>{$('expM').hidden=true;expReset()};
+const safeName=t=>t.replace(/[–—]/g,'-').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+async function sendPrep(){const p=prep,h=$('setHint');$('expM').hidden=true;expReset();h.classList.remove('err');
+  const r=await giveFile(new Blob([p.txt],{type:'text/plain'}),p.name);if(r==='abort')return;
+  if(p.kind==='act'){D.reg=D.reg||[];D.reg.push({nome:p.nome,code:p.code,t:Date.now()});save();renderRole()}
+  if(r==='shared')h.textContent=p.kind==='act'?'File inviato a '+p.nome+': lo salva e lo importa nell\'app.':'Copia completa salvata. Ricorda la password.';
+  else if(r==='saved')h.textContent='File salvato: '+p.name+'. '+(p.kind==='act'?'Mandalo a '+p.nome+' su WhatsApp con la graffetta → Documento.':'Conservalo in un posto sicuro e ricorda la password.');
+  else{$('expTxt').hidden=false;$('expTxt').value=p.txt;h.textContent=r==='busy'?FAIL.busy:'Il file non si può salvare qui: il contenuto è qui sotto.'}}
+$('expU').onclick=async()=>{if(prep&&prep.kind==='act')return sendPrep();const e=$('expErr');e.textContent='';
+  if(!CS){e.textContent='Qui non si può cifrare: usa l\'app installata dal link';return}
+  if(!D.adm){e.textContent='Prima crea la chiave amministratore (Impostazioni → Protezione dell\'app)';return}
+  const nome=$('actN').value.trim(),code=normCode($('actC').value);
+  if(!nome){e.textContent='Scrivi il nome di chi usa quel telefono';return}
+  if(!/^[0-9A-Z]{12}$/.test(code)){e.textContent='Il codice del telefono ha 12 caratteri, come ABCD-EFGH-JKMN';return}
+  $('expU').textContent='Preparo il file…';
+  try{const emesso=new Date().toISOString(),sig=await signMsg(actMsg(code,nome,emesso));
+    const txt=await seal({nome,emesso,code,pub:D.adm.pub,sig,dati:{ruolo:'utente',pin:D.pinH||'',set:D.set,rosa:D.rosa,campi:D.campi}},code,'attivazione');
+    prep={kind:'act',txt,nome,code,name:safeName('attivazione '+nome+' '+isoD(new Date()))+'.txt'};$('expU').textContent='Invia il file a '+nome}
+  catch(x){e.textContent='Non riesco a creare il file';$('expU').textContent='Crea il file di attivazione'}};
+$('expA').onclick=async()=>{if(prep&&prep.kind==='copy')return sendPrep();const e=$('expErr');e.textContent='';
+  if(!CS){e.textContent='Qui non si può cifrare: usa l\'app installata dal link';return}
+  const pw=$('cpPw').value;if(pw.length<8){e.textContent='La password deve avere almeno 8 caratteri';return}
+  $('expA').textContent='Preparo la copia…';
+  try{const txt=await seal({creato:new Date().toISOString(),dati:D},pw,'copia');prep={kind:'copy',txt,name:'copia completa real terme blu '+isoD(new Date())+'.txt'};$('expA').textContent='Salva o invia la copia'}
+  catch(x){e.textContent='Non riesco a creare la copia';$('expA').textContent='Crea la copia cifrata'}};
 $('bImp2').onclick=()=>$('impF2').click();
 $('impF2').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)impFile(f,$('setHint'),true)};
 const pinH=v=>fnv('rtb-pin:'+v);
@@ -841,8 +968,8 @@ $('bUnlock').onclick=()=>{const v=$('pinIn').value.trim(),h=$('roleHint');$('pin
   D.ruolo='admin';D.wasUser=true;save();h.classList.remove('err');render();$('roleHint').textContent='Modifiche sbloccate. Quando hai finito tocca «Torna in modalità allenatore».'};
 $('bRelock').onclick=()=>{D.ruolo='utente';D.wasUser=false;save();render();toast('Modalità allenatore: modifiche bloccate')};
 let wipeArm=false;
-$('bWipe').onclick=()=>{if(locked())return;if(!wipeArm){wipeArm=true;$('bWipe').textContent='Tocca ancora: cancella rosa, numeri e convocazioni';setTimeout(()=>{wipeArm=false;$('bWipe').textContent='Cancella tutti i dati'},4000);return}
-  wipeArm=false;D=fresh();$('simBar').hidden=true;save();$('bWipe').textContent='Cancella tutti i dati';render();$('setHint').textContent='Dati cancellati'};
+$('bWipe').onclick=()=>{if(locked())return;if(!wipeArm){wipeArm=true;$('bWipe').textContent='Tocca ancora: cancella rosa, numeri e convocazioni'+(D.adm?' (la chiave amministratore resta)':'');setTimeout(()=>{wipeArm=false;$('bWipe').textContent='Cancella tutti i dati'},4000);return}
+  wipeArm=false;D=keepSec(fresh());$('simBar').hidden=true;save();$('bWipe').textContent='Cancella tutti i dati';render();$('setHint').textContent='Dati cancellati'};
 let instEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').hidden=false});
 $('bInstall').onclick=()=>{if(instEv){instEv.prompt();instEv=null;$('bInstall').hidden=true}};
@@ -851,9 +978,10 @@ $('bInstall').onclick=()=>{if(instEv){instEv.prompt();instEv=null;$('bInstall').
 if('serviceWorker' in navigator&&!FRAME){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 document.querySelectorAll('.modal').forEach(md=>md.addEventListener('click',e=>{if(e.target===md)md.hidden=true}));
 $('simBar').hidden=!D.demo;
-$('bDemoOff').onclick=()=>{D=fresh();save();$('simBar').hidden=true;show('rosa');toast('Esempio tolto: ora puoi inserire i tuoi dati')};
+$('bDemoOff').onclick=()=>{D=keepSec(fresh());save();$('simBar').hidden=true;show('rosa');toast('Esempio tolto: ora puoi inserire i tuoi dati')};
 const sp=$('splash');sp.onclick=()=>sp.classList.add('out');setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)},2500);
 show('rosa');
+checkGate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkGate()});
 }
 </script>
 </body>
