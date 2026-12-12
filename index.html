@@ -332,7 +332,8 @@ pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace
     <button class="btn warn full" id="bWipe" style="margin-top:8px">Cancella tutti i dati</button>
     <div class="hint" id="setHint"></div>
   </div>
-  <p class="ver">Real Terme Blu Convocazioni · versione 2.1 installabile<br>I dati, compresi i numeri dei genitori, restano salvati solo su questo telefono: per passarli a un altro usa «Crea e invia file dati».</p>
+  <button class="btn full" id="bGuide" type="button" style="margin-top:16px">Guida per l'amministratore</button>
+  <p class="ver">Real Terme Blu Convocazioni · versione 2.2 installabile<br>I dati, compresi i numeri dei genitori, restano salvati solo su questo telefono: per passarli a un altro usa «Crea e invia file dati».</p>
 </section>
 </main>
 
@@ -399,6 +400,202 @@ pre.txt{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace
   <button class="pri full" id="simNo" style="margin-top:10px">Chiudi</button>
 </div></div>
 <div class="toast" id="toast" hidden></div>
+<style>
+#guide{position:fixed;inset:0;z-index:88;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.gh{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.gh b{flex:1;font:22px/1.1 Anton,Impact,'Arial Narrow',sans-serif;font-weight:400}
+.gd{max-width:620px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:16px;line-height:1.55}
+.gi{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.gi button{min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:var(--pale);color:var(--blue);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.gd section{border-top:1px solid var(--line);padding-top:6px;margin-top:14px;scroll-margin-top:70px}
+.gd h3{font-size:22px;margin:10px 0 6px}
+.gd ul,.gd ol{padding-left:22px;margin:6px 0}
+.gd li{margin:5px 0}
+.gd p{margin:8px 0}
+.gd .tip{background:var(--redbg);color:var(--ink);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.gd .top{display:block;margin:10px 0 0 auto;background:none;border:0;color:var(--blue);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:40px}
+</style>
+<div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gT">
+  <div class="gh"><b id="gT">Guida per l'amministratore</b><button class="hb" id="gClose" type="button">Chiudi</button></div>
+  <div class="gd">
+    <p class="small" style="margin-top:0">Come si usa l'app delle convocazioni, passo per passo. Tocca un argomento per andarci.</p>
+    <div class="gi" id="gIdx"></div>
+<section id="g-breve">
+<h3>Come funziona in breve</h3>
+<p>L'app serve a preparare le convocazioni dei Pulcini Blu e a mandarle ai genitori su WhatsApp. È una sola app con due ruoli.</p>
+<ul>
+<li><b>Amministratore</b>: il telefono con la chiave amministratore. Può modificare tutto e attivare i telefoni degli allenatori.</li>
+<li><b>Allenatore</b>: un telefono attivato dall'amministratore. Prepara partite e convocazioni e le invia, ma non può cambiare rosa, numeri, allenatore, dirigente e impostazioni.</li>
+<li>Un telefono non attivato vede solo la schermata «App riservata».</li>
+</ul>
+<p><b>Dove stanno i dati.</b> Rosa, numeri dei genitori, partite e convocazioni sono salvati solo sul telefono, non su internet. Viaggiano da un telefono all'altro solo nei file cifrati che mandi tu.</p>
+<p><b>Ogni «posto» ha una memoria separata</b>: l'icona sulla schermata Home, Safari, Chrome, l'anteprima dentro Claude. Usa sempre l'icona sulla schermata Home.</p>
+<p><b>Internet.</b> Dopo la prima apertura l'app si apre anche senza rete; per mandare i messaggi WhatsApp la rete serve comunque.</p>
+<!--FIG:rosa-->
+</section>
+
+<section id="g-install">
+<h3>Installare l'app</h3>
+<p>Il link dell'app è <b>https://studiorossettoloris-debug.github.io/convocazioni/</b></p>
+<ul>
+<li><b>iPhone</b>: apri il link in Safari, tocca Condividi → «Aggiungi alla schermata Home».</li>
+<li><b>Android</b>: apri il link in Chrome, tocca il menu ⋮ → «Installa app».</li>
+</ul>
+<p>Quando i file su GitHub cambiano, l'app si aggiorna da sola alla prima apertura con internet. Se non vedi una novità, chiudila e riaprila.</p>
+</section>
+
+<section id="g-primo">
+<h3>Primo avvio dell'amministratore</h3>
+<p>Si fa una volta sola, sul telefono dove tieni i dati.</p>
+<ol>
+<li>Impostazioni → «Protezione dell'app» → <b>«Crea la chiave amministratore»</b>.</li>
+<li>Subito dopo: «Attiva un telefono o crea una copia» → <b>Copia completa</b>. Scegli una password di almeno 8 caratteri, crea la copia e conservala insieme alla password.</li>
+<li>Tocca «Copia la chiave pubblica». Su GitHub, nel repository convocazioni: «Add file» → «Create new file», chiama il file <b>chiave.txt</b>, incolla la chiave e premi «Commit changes».</li>
+<li>Dopo un paio di minuti in Impostazioni compare <b>«Blocco attivo ✓»</b>.</li>
+<li>In «Ruolo di questo telefono» scegli il <b>PIN amministratore</b> (da 4 a 8 cifre): serve per sbloccare le modifiche sul telefono di un allenatore.</li>
+</ol>
+<div class="tip">Non creare una seconda chiave. Se perdi la chiave senza copia completa, tutti i telefoni andranno riattivati con una chiave nuova.</div>
+<!--FIG:prot-->
+</section>
+
+<section id="g-imp">
+<h3>Impostazioni</h3>
+<ul>
+<li><b>Allenatore e dirigente</b>: nomi e cellulari compaiono in fondo al prospetto e nei messaggi. Al cellulare dell'allenatore (o del dirigente, se manca) arrivano gli avvisi «non può venire».</li>
+<li><b>Invio del prospetto su WhatsApp</b>: ogni numero salvato diventa un tasto verde nel Prospetto. Un gruppo WhatsApp non ha numero: per il gruppo si usa il tasto «Gruppo genitori» e si sceglie il gruppo. «Come invii di solito» decide l'ordine: prospetto unico, singoli genitori o entrambi. Qui scrivi anche la chiusura del messaggio e il prefisso dei numeri.</li>
+<li><b>Intestazione del prospetto</b>: società, categoria e nome della squadra.</li>
+<li><b>Partite</b>: minuti di ritrovo prima dell'inizio, note predefinite per i genitori, campo di casa (si compila da solo toccando «In casa»).</li>
+<li><b>Attiva un telefono e copie</b>: vedi i capitoli dedicati.</li>
+<li><b>Cancella tutti i dati</b>: chiede tre conferme («1 di 3», «2 di 3», «3 di 3»). La chiave amministratore resta. Prima fai sempre una copia completa.</li>
+</ul>
+</section>
+
+<section id="g-rosa">
+<h3>Rosa</h3>
+<ul>
+<li>In alto c'è il riquadro con allenatore e dirigente; «Modifica» porta alle Impostazioni.</li>
+<li>Tocca il <b>nome</b> di un giocatore per modificarlo: cognome e nome e fino a due numeri WhatsApp con la loro etichetta (Mamma, Papà…).</li>
+<li>Il <b>tasto verde</b> a destra mostra i numeri e apre la chat WhatsApp. Il <b>tasto rosso</b> vuol dire che manca il numero: toccalo per aggiungerlo.</li>
+<li>«+ Giocatore» aggiunge un nome. «Importa o incolla l'elenco» accetta il file «Esporta storico» dell'app Gestione incontri oppure un elenco incollato, una riga per giocatore: <i>Cognome Nome, numero, numero</i>.</li>
+<li>Per togliere un giocatore apri la sua scheda e tocca due volte «Togli dalla rosa».</li>
+</ul>
+</section>
+
+<section id="g-partita">
+<h3>Partita</h3>
+<ul>
+<li>Inserisci data, ritrovo, inizio, avversario, in casa o fuori casa, girone, giornata, campo e note. I dati si salvano da soli.</li>
+<li><b>«Importa dal Rapporto gara (.docx)»</b> compila tutto dal file Word della Delegazione.</li>
+<li>Il link Google Maps si crea da nome, indirizzo e comune del campo. «Prova su Google Maps» lo verifica; se l'indirizzo non basta incolla un link di Maps, oppure tocca «Usa la mia posizione» quando sei al campo.</li>
+<li>«In casa» propone il campo di casa; «Fuori casa» lo toglie per scrivere quello della trasferta. I campi già usati si richiamano dall'elenco.</li>
+<li><b>«Nuova convocazione»</b> ripropone data (una settimana dopo), orari, girone, giornata successiva e note, e svuota avversario e campo della trasferta. La convocazione precedente resta nello Storico.</li>
+</ul>
+<!--FIG:partita-->
+</section>
+
+<section id="g-conv">
+<h3>Convocati</h3>
+<ul>
+<li>Tutti i giocatori partono spuntati: togli la spunta solo a chi non convochi.</li>
+<li>Sotto ogni nome vedi quante presenze ha avuto finora, per far giocare tutti a turno.</li>
+<li><b>«Conferma convocati»</b> crea il prospetto. Se cambi la lista dopo averla confermata, va confermata e inviata di nuovo.</li>
+</ul>
+</section>
+
+<section id="g-pros">
+<h3>Prospetto e invio</h3>
+<p>Il prospetto è un PDF con gli stemmi, i dati della partita, i convocati, le note e due pulsanti che si possono toccare: «Apri il percorso su Google Maps» e «Non può venire? Avvisa l'allenatore».</p>
+<ul>
+<li><b>«Invia o salva il PDF del prospetto»</b>: si apre la condivisione, scegli WhatsApp e poi il gruppo o il contatto.</li>
+<li><b>Tasti verdi</b>: mandano il messaggio di testo con gli stessi link ai numeri salvati. «Gruppo genitori» apre WhatsApp e fa scegliere il gruppo. Un tasto verde manda solo testo: il PDF si manda dalla condivisione.</li>
+<li>«Invia o salva immagine» e «Copia testo» sono le alternative.</li>
+<li><b>Messaggi ai singoli genitori</b>: per ogni convocato ci sono i tasti dei suoi numeri, con un messaggio personalizzato; l'app segna chi hai già avvisato.</li>
+<li>Se mancano dati della partita compare un avviso rosso in alto. In fondo c'è il registro degli invii.</li>
+</ul>
+<!--FIG:prospetto-->
+</section>
+
+<section id="g-ass">
+<h3>Assenze</h3>
+<ul>
+<li>I genitori non devono confermare: tutti i convocati sono attesi. Scrivono solo se il bambino non può venire, toccando il link che apre WhatsApp verso l'allenatore con il messaggio già pronto.</li>
+<li>Quando arriva un avviso, nel Prospetto tocca <b>«Segna assente»</b> accanto al bambino. In alto vedi presenti previsti e assenti.</li>
+<li>Consiglio: un gruppo WhatsApp solo per le convocazioni con i messaggi effimeri a 7 giorni, così i messaggi spariscono da soli dopo la partita.</li>
+</ul>
+</section>
+
+<section id="g-storico">
+<h3>Storico</h3>
+<ul>
+<li>Elenca tutte le convocazioni: toccane una per riaprirla o eliminarla (l'eliminazione chiede due tocchi).</li>
+<li>«Presenze per giocatore» conta le convocazioni confermate, assenze escluse.</li>
+</ul>
+</section>
+
+<section id="g-att">
+<h3>Attivare il telefono di un allenatore</h3>
+<ol>
+<li>L'allenatore installa l'app dal link. Vede «App riservata» e il <b>codice del suo telefono</b> (12 caratteri, per esempio ABCD-EFGH-JKMN) e te lo manda con «Manda su WhatsApp».</li>
+<li>Tu vai in Impostazioni → «Attiva un telefono o crea una copia», scrivi il nome e incolla il codice, tocca «Crea il file di attivazione» e poi «Invia il file a…».</li>
+<li>Lui salva il file e tocca «Importa il file di attivazione». L'app si sblocca solo su quel telefono.</li>
+</ol>
+<ul>
+<li>Il file è cifrato e firmato: se viene inoltrato a un altro telefono non funziona e non si legge.</li>
+<li>In Impostazioni trovi l'elenco dei «Telefoni attivati».</li>
+<li><b>Aggiornare</b> rosa o impostazioni di un allenatore: rifai il file con lo stesso codice e mandaglielo; lui lo importa con «Importa dati» e le sue convocazioni restano.</li>
+<li><b>Correggere qualcosa sul suo telefono</b>: in Impostazioni scrivi il PIN amministratore e tocca «Sblocca modifiche»; alla fine «Torna in modalità allenatore».</li>
+<li>Se l'allenatore cancella i dati del browser o cambia telefono, il codice cambia e serve una nuova attivazione.</li>
+<li>Il codice di un allenatore deve conoscerlo solo lui e tu. Il codice del tuo telefono non serve a niente: non mandarlo.</li>
+</ul>
+<!--FIG:attiva-->
+<!--FIG:lock-->
+</section>
+
+<section id="g-copie">
+<h3>Copie di sicurezza e cambio telefono</h3>
+<ul>
+<li>La <b>copia completa</b> contiene tutto (dati e chiave) cifrato con la tua password. Rifalla dopo ogni modifica importante e conservala in un posto sicuro (per esempio un'email a te stesso o una cartella sul computer), con la password annotata a parte.</li>
+<li><b>Telefono nuovo o perso</b>: installa l'app, nella schermata «App riservata» tocca «Sono l'amministratore: ripristina la mia copia completa», scegli il file e scrivi la password.</li>
+<li><b>Portare i dati da un altro posto</b> (per esempio dall'anteprima dentro Claude): lì crea una copia completa, poi qui usa «Importa dati». La chiave di questo telefono resta.</li>
+</ul>
+</section>
+
+<section id="g-github">
+<h3>Aggiornare l'app su GitHub</h3>
+<ul>
+<li>Nel repository studiorossettoloris-debug/convocazioni tocca «Add file» → «Upload files», trascina i file nuovi e premi «Commit changes». Dopo un paio di minuti sono online.</li>
+<li>Non cancellare <b>chiave.txt</b>: senza, il blocco si spegne e chiunque abbia il link può usare l'app.</li>
+<li>Togliere la pubblicazione (Settings → Pages) spegne l'app per tutti; i dati restano sui telefoni e tornano ripubblicando allo stesso indirizzo.</li>
+<li>Una copia dei file dell'app è nello zip «Real Terme Blu Convocazioni - app completa»: conservala.</li>
+</ul>
+</section>
+
+<section id="g-sicur">
+<h3>Sicurezza: cosa protegge e cosa no</h3>
+<p><b>Protegge:</b> chi ha solo il link non entra; i file inoltrati non funzionano; i file non si leggono senza il codice del telefono o la password.</p>
+<p><b>Non protegge:</b> un esperto di programmazione può farsi una copia dell'app senza blocco, ma vuota; chi ha in mano un telefono sbloccato vede i dati; chi ha la tua copia completa e la sua password diventa amministratore.</p>
+<ul>
+<li>Tieni il blocco schermo sui telefoni.</li>
+<li>Attiva solo codici che arrivano da numeri che conosci.</li>
+<li>Usa una password lunga per la copia e non scrivere PIN e password nelle chat.</li>
+</ul>
+</section>
+
+<section id="g-prob">
+<h3>Problemi frequenti</h3>
+<ul>
+<li><b>L'app è vuota</b>: probabilmente l'hai aperta in un altro posto (Safari invece dell'icona, o l'anteprima dentro Claude). Torna a quello giusto, oppure porta i dati con «Copia completa» e «Importa dati».</li>
+<li><b>«Questo file è per un altro telefono»</b>: il file è stato creato con un codice diverso. Fatti rimandare il codice e rifai il file.</li>
+<li><b>«Password sbagliata»</b>: la copia completa si apre solo con la password usata per crearla.</li>
+<li><b>Il PDF non si salva</b>: usa «Invia o salva immagine» oppure i tasti verdi.</li>
+<li><b>Il link dà errore 404</b>: su GitHub, in Settings → Pages, controlla che la pubblicazione sia attiva.</li>
+<li><b>Non compare «Blocco attivo ✓»</b>: controlla che su GitHub ci sia il file chiave.txt, con questo nome esatto e con la chiave pubblica di questo telefono.</li>
+<li><b>Non vedi una novità</b>: chiudi e riapri l'app con internet.</li>
+</ul>
+</section>
+
+  </div>
+</div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lkT"><div class="lk-in">
   <img class="lk-logo" src="logo-rt.jpg" alt="">
   <h2 id="lkT">App riservata</h2>
@@ -823,7 +1020,7 @@ function renderRole(){const L=locked();$('roleAdm').hidden=L;$('roleUsr').hidden
   $('pinNewL').textContent=D.pinH?'Cambia PIN amministratore (da 4 a 8 cifre)':'PIN amministratore (da 4 a 8 cifre)';
   document.querySelectorAll('.lk').forEach(b=>{b.classList.toggle('locked',L);let n=b.querySelector('.lkn');if(L&&!n){n=document.createElement('p');n.className='lkn';n.textContent='Bloccato: lo gestisce l\'amministratore';b.insertBefore(n,b.children[1])}if(n)n.hidden=!L;
     b.querySelectorAll('input,textarea,button,select').forEach(el=>el.disabled=L)});
-  $('bExp').hidden=L;$('bWipe').disabled=L;$('shTxt').textContent=L?'Quando l\'amministratore ti manda un nuovo file di attivazione, salvalo e tocca «Importa dati»: rosa e impostazioni si aggiornano, le tue convocazioni restano.':'«Attiva un telefono» crea il file cifrato per l\'allenatore: si apre solo sul telefono con il codice che ti ha mandato. «Copia completa» salva tutto per te, protetto da una password.';renderProt()}
+  $('bExp').hidden=L;$('bWipe').disabled=L;$('bGuide').hidden=L;$('shTxt').textContent=L?'Quando l\'amministratore ti manda un nuovo file di attivazione, salvalo e tocca «Importa dati»: rosa e impostazioni si aggiornano, le tue convocazioni restano.':'«Attiva un telefono» crea il file cifrato per l\'allenatore: si apre solo sul telefono con il codice che ti ha mandato. «Copia completa» salva tutto per te, protetto da una password.';renderProt()}
 function renderSet(){document.querySelectorAll('[data-s]').forEach(i=>i.value=getS(i.dataset.s)||'');renderDest();
   document.querySelectorAll('[data-modo]').forEach(b=>b.classList.toggle('act',b.dataset.modo===D.set.modo));$('setHint').textContent='';$('expTxt').hidden=true;$('roleHint').textContent='';$('pinNew').value='';$('pinIn').value='';renderRole()}
 function renderDest(){const s=D.set;if(!s.dest.length)s.dest.push({n:'',p:''});
@@ -969,13 +1166,25 @@ $('bUnlock').onclick=()=>{const v=$('pinIn').value.trim(),h=$('roleHint');$('pin
   if(!D.pinH||pinH(v)!==D.pinH){h.classList.add('err');h.textContent='PIN sbagliato';return}
   D.ruolo='admin';D.wasUser=true;save();h.classList.remove('err');render();$('roleHint').textContent='Modifiche sbloccate. Quando hai finito tocca «Torna in modalità allenatore».'};
 $('bRelock').onclick=()=>{D.ruolo='utente';D.wasUser=false;save();render();toast('Modalità allenatore: modifiche bloccate')};
-let wipeArm=false;
-$('bWipe').onclick=()=>{if(locked())return;if(!wipeArm){wipeArm=true;$('bWipe').textContent='Tocca ancora: cancella rosa, numeri e convocazioni'+(D.adm?' (la chiave amministratore resta)':'');setTimeout(()=>{wipeArm=false;$('bWipe').textContent='Cancella tutti i dati'},4000);return}
-  wipeArm=false;D=keepSec(fresh());$('simBar').hidden=true;save();$('bWipe').textContent='Cancella tutti i dati';render();$('setHint').textContent='Dati cancellati'};
+/* cancellazione: tre conferme (1 di 3, 2 di 3, 3 di 3); senza tocchi per 8 secondi si annulla */
+const WIPE=['Cancella tutti i dati','Conferma 1 di 3: vuoi cancellare rosa, numeri e convocazioni?','Conferma 2 di 3: hai fatto la copia completa?','Conferma 3 di 3: tocca per cancellare definitivamente'];
+let wipeStep=0,wipeT=null;
+const wipeReset=()=>{wipeStep=0;$('bWipe').textContent=WIPE[0]};
+$('bWipe').onclick=()=>{if(locked())return;clearTimeout(wipeT);wipeStep++;
+  if(wipeStep<=3){$('bWipe').textContent=WIPE[wipeStep];const h=$('setHint');h.classList.toggle('err',wipeStep>1);
+    h.textContent=wipeStep===1?'Prima di cancellare fai una «Copia completa»: senza, i dati non si recuperano.':wipeStep===3?'Ultima conferma'+(D.adm?': la chiave amministratore resta.':'.'):'';
+    wipeT=setTimeout(()=>{wipeReset();$('setHint').textContent=''},8000);return}
+  wipeReset();D=keepSec(fresh());$('simBar').hidden=true;save();render();$('setHint').classList.remove('err');$('setHint').textContent='Dati cancellati'};
 let instEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').hidden=false});
 $('bInstall').onclick=()=>{if(instEv){instEv.prompt();instEv=null;$('bInstall').hidden=true}};
 
+/* ---------- guida ---------- */
+$('gIdx').innerHTML=Array.from(document.querySelectorAll('#guide section')).map(x=>`<button type="button" data-g="${x.id}">${esc(x.querySelector('h3').textContent)}</button>`).join('');
+document.querySelectorAll('#guide section').forEach(x=>{const b=document.createElement('button');b.type='button';b.className='top';b.textContent='Torna all\'indice';b.onclick=()=>$('guide').scrollTo({top:0,behavior:'smooth'});x.appendChild(b)});
+$('gIdx').onclick=e=>{const b=e.target.closest('[data-g]');if(b)$(b.dataset.g).scrollIntoView({behavior:'smooth',block:'start'})};
+$('bGuide').onclick=()=>{if(locked())return;$('guide').hidden=false;$('guide').scrollTop=0};
+$('gClose').onclick=()=>{$('guide').hidden=true};
 /* ---------- avvio ---------- */
 if('serviceWorker' in navigator&&!FRAME){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 document.querySelectorAll('.modal').forEach(md=>md.addEventListener('click',e=>{if(e.target===md)md.hidden=true}));

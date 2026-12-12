@@ -1,5 +1,5 @@
-/* Real Terme Blu Convocazioni 2.1: copia locale dell'app per usarla anche senza internet */
-const C='rtb-convocazioni-2.1';
+/* Real Terme Blu Convocazioni 2.2: copia locale dell'app per usarla anche senza internet */
+const C='rtb-convocazioni-2.2';
 const FILES=['./','anton.woff2','apple-touch-icon.png','icon-192.png','icon-512.png','index.html','jspdf.umd.min.js','jszip.min.js','kaushan.woff2','logo-acp.jpg','logo-rt.jpg','manifest.webmanifest','splash.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
